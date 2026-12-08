@@ -64,6 +64,52 @@ export const learningDeliveryClaimsSchema = z
   )
   .max(LEARNING_POLICY.claimBatchSize);
 
+export const readinessRequestSchema = z
+  .object({
+    // learnerId is accepted for parity with the caller's own record-keeping/correlation;
+    // the lookup itself is keyed on userId only, matching learning_paths.user_id and
+    // every other internal learning endpoint (qualifications, recommendation-summary).
+    userId: z.uuid(),
+    learnerId: z.uuid(),
+  })
+  .strict();
+export const readinessResponseSchema = z
+  .object({
+    schemaVersion: z.literal(1),
+    score: z.number().int().min(0).max(100),
+    computedAt: z.iso.datetime({ offset: true }),
+  })
+  .strict();
+
+export const gapPathRequestSchema = z
+  .object({
+    // Same userId-vs-learnerId note as readinessRequestSchema above: user_capabilities
+    // and user_capability_level_progress are keyed by user_id, not by any skillpassport
+    // learner_id, so the lookup uses userId; learnerId is accepted for correlation only.
+    userId: z.uuid(),
+    learnerId: z.uuid(),
+    capabilityId: z.uuid(),
+    requiredLevel: z.number().int().min(LEARNING_POLICY.minLevelNumber).max(LEARNING_POLICY.maxLevelNumber),
+  })
+  .strict();
+const gapPathStepSchema = z
+  .object({
+    levelId: z.uuid(),
+    levelNumber: z.number().int().min(LEARNING_POLICY.minLevelNumber).max(LEARNING_POLICY.maxLevelNumber),
+    courseTitle: z.string(),
+  })
+  .strict();
+export const gapPathResponseSchema = z.union([
+  z.object({ hasPath: z.literal(true), path: z.array(gapPathStepSchema) }).strict(),
+  z
+    .object({
+      hasPath: z.literal(false),
+      reason: z.enum(["NO_APPROVED_PATH", "LEVEL_NOT_PUBLISHED"]),
+      crossIndustrySuggestion: z.unknown().optional(),
+    })
+    .strict(),
+]);
+
 export const learningRecommendationRequestSchema = z
   .object({ userId: z.uuid(), evaluationPolicy: z.enum(["human", "ai"]) })
   .strict();

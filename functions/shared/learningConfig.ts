@@ -22,6 +22,10 @@ export const LEARNING_POLICY = {
 export const LEARNING_MESSAGES = {
   invalidQualification: "Invalid qualification request",
   invalidRecommendationSummary: "Invalid learning summary request.",
+  invalidReadinessRequest: "Invalid readiness request.",
+  readinessUnavailable: "Role Readiness could not be verified.",
+  invalidGapPathRequest: "Invalid gap-to-course request.",
+  gapPathUnavailable: "Gap-to-course path could not be verified.",
   evaluationPolicyChanged: "Learning evaluation policy changed.",
   unavailable: "Qualification evidence unavailable",
   invalidEvidence: "Provide assessable evidence content.",
