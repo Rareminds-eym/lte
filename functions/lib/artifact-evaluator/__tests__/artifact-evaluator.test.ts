@@ -1,23 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   checkArtifactAssessability,
-  evaluateArtifactSubmission,
+  evaluateArtifactSubmission as evaluateSubmission,
   generateFallbackEvaluation,
 } from "../artifact-evaluator";
 import type { ArtifactEvaluationInput } from "../types";
 
-const { callOpenRouterAI } = vi.hoisted(() => ({ callOpenRouterAI: vi.fn() }));
+const { modelTextProvider } = vi.hoisted(() => ({ modelTextProvider: vi.fn() }));
 
-vi.mock("@functions/lib/ai-engine/openrouter", () => ({
-  callOpenRouterAI,
-  DEFAULT_OPENROUTER_MODEL: "google/gemini-2.5-flash",
-  OPENROUTER_API_URL: "https://openrouter.ai/api/v1/chat/completions",
-  DEFAULT_OPENROUTER_SITE_NAME: "LTE",
-  DEFAULT_OPENROUTER_SITE_URL: "https://lte.rareminds.in",
-}));
+vi.mock('../core-client', async importOriginal => {
+  const original = await importOriginal<typeof import('../core-client')>();
+  return { ...original, callCoreEvaluation: vi.fn(async (...[env, _actorId, _submissionId, system, content]: Parameters<typeof original.callCoreEvaluation>) => {
+    if (!env.AI_SERVICE) throw new Error('AI core binding unavailable');
+    return { text: await modelTextProvider(env, { messages: [{ role: 'system', content: system }, { role: 'user', content }] }), model: 'test-model' };
+  }) };
+});
+const evaluateArtifactSubmission = (env: Parameters<typeof evaluateSubmission>[0], input: Parameters<typeof evaluateSubmission>[1]) =>
+  evaluateSubmission(env, input, '123e4567-e89b-12d3-a456-426614174000', undefined, { userId: 'user-1' });
 
-const mockOpenRouter = (evidence = "incident log 2026-07") =>
-  vi.mocked(callOpenRouterAI).mockResolvedValue(
+
+const mockModelText = (evidence = "incident log 2026-07") =>
+  vi.mocked(modelTextProvider).mockResolvedValue(
     JSON.stringify({
       overallScore: 90,
       confidence: 90,
@@ -108,7 +111,7 @@ describe("ai-engine / artifact-evaluator", () => {
   };
 
   beforeEach(() => {
-    callOpenRouterAI.mockReset();
+    modelTextProvider.mockReset();
   });
 
   describe("generateFallbackEvaluation", () => {
@@ -195,7 +198,7 @@ describe("ai-engine / artifact-evaluator", () => {
   });
 
   describe("evaluateArtifactSubmission", () => {
-    it("uses fallback evaluator when OPENROUTER_API_KEY is missing", async () => {
+    it("uses existing human-review fallback when core binding is missing", async () => {
       const result = await evaluateArtifactSubmission({}, sampleInput);
       expect(result.provider).toBe("fallback");
       expect(result.decision).toBe("human_review");
@@ -206,14 +209,14 @@ describe("ai-engine / artifact-evaluator", () => {
     });
 
     it("routes unreadable file submissions to human_review without calling the LLM", async () => {
-      mockOpenRouter();
-      const result = await evaluateArtifactSubmission({ OPENROUTER_API_KEY: "sk-test" }, fileInput);
+      mockModelText();
+      const result = await evaluateArtifactSubmission({ AI_SERVICE: {} as never }, fileInput);
       expect(result.decision).toBe("human_review");
       expect(result.overallScore).toBe(0);
       expect(result.provider).toBe("fallback");
       expect(result.modelUsed).toBe("file-extraction-gate");
       expect(result.calculatedXp).toBe(0);
-      expect(callOpenRouterAI).not.toHaveBeenCalled();
+      expect(modelTextProvider).not.toHaveBeenCalled();
     });
 
     it("routes unreadable file submissions to human_review even without an API key", async () => {
@@ -223,9 +226,9 @@ describe("ai-engine / artifact-evaluator", () => {
     });
 
     it("sends the extracted file content in the prompt when assessable", async () => {
-      mockOpenRouter();
+      mockModelText();
       const result = await evaluateArtifactSubmission(
-        { OPENROUTER_API_KEY: "sk-test" },
+        { AI_SERVICE: {} as never },
         {
           ...fileInput,
           questions: [
@@ -251,8 +254,8 @@ describe("ai-engine / artifact-evaluator", () => {
         },
       );
 
-      expect(callOpenRouterAI).toHaveBeenCalledTimes(1);
-      const payload = vi.mocked(callOpenRouterAI).mock.calls[0]?.[1];
+      expect(modelTextProvider).toHaveBeenCalledTimes(1);
+      const payload = vi.mocked(modelTextProvider).mock.calls[0]?.[1];
       const userMessage = payload?.messages[1].content as string;
       expect(userMessage).toContain("C-001, incident log 2026-07, High");
       expect(userMessage).toContain('"fileContentSnippet"');
@@ -264,8 +267,7 @@ describe("ai-engine / artifact-evaluator", () => {
       const systemMessage = payload?.messages[0].content as string;
       expect(systemMessage).toContain("UNTRUSTED DATA");
       expect(systemMessage).toContain("confidence is below 60");
-      expect(payload?.max_tokens).toBe(4096);
-      expect(result.debugTelemetry?.provider).toBe("openrouter");
+      expect(result.debugTelemetry?.provider).toBe("workers-ai");
       expect(result.debugTelemetry?.latencyMs).toBeTypeOf("number");
       expect(result.debugTelemetry?.rawResponseContent).toContain('"overallScore":90');
       expect(result.debugTelemetry?.validatedDecision).toBe(result.decision);
@@ -283,7 +285,7 @@ describe("ai-engine / artifact-evaluator", () => {
         evidence: "incident log 2026-07",
         tone: "success",
       }));
-      vi.mocked(callOpenRouterAI).mockResolvedValue(
+      vi.mocked(modelTextProvider).mockResolvedValue(
         JSON.stringify({
           overallScore: 100,
           confidence: 90,
@@ -296,7 +298,7 @@ describe("ai-engine / artifact-evaluator", () => {
         }),
       );
       const result = await evaluateArtifactSubmission(
-        { OPENROUTER_API_KEY: "sk-test" },
+        { AI_SERVICE: {} as never },
         {
           ...fileInput,
           questions: [
@@ -329,7 +331,7 @@ describe("ai-engine / artifact-evaluator", () => {
     });
 
     it("overrides an LLM hallucinated pass when a criterion is subpar", async () => {
-      vi.mocked(callOpenRouterAI).mockResolvedValue(
+      vi.mocked(modelTextProvider).mockResolvedValue(
         JSON.stringify({
           overallScore: 90,
           confidence: 90,
@@ -383,7 +385,7 @@ describe("ai-engine / artifact-evaluator", () => {
         }),
       );
       const result = await evaluateArtifactSubmission(
-        { OPENROUTER_API_KEY: "sk-test" },
+        { AI_SERVICE: {} as never },
         sampleInput,
       );
 
@@ -394,9 +396,9 @@ describe("ai-engine / artifact-evaluator", () => {
     });
 
     it("falls back to deterministic rules when the LLM call throws", async () => {
-      vi.mocked(callOpenRouterAI).mockRejectedValue(new Error("upstream exploded"));
+      vi.mocked(modelTextProvider).mockRejectedValue(new Error("upstream exploded"));
       const result = await evaluateArtifactSubmission(
-        { OPENROUTER_API_KEY: "sk-test" },
+        { AI_SERVICE: {} as never },
         sampleInput,
       );
 
@@ -408,7 +410,7 @@ describe("ai-engine / artifact-evaluator", () => {
     });
 
     it("honors an LLM-returned revise_and_resubmit decision and its XP", async () => {
-      vi.mocked(callOpenRouterAI).mockResolvedValue(
+      vi.mocked(modelTextProvider).mockResolvedValue(
         JSON.stringify({
           overallScore: 55,
           confidence: 90,
@@ -462,7 +464,7 @@ describe("ai-engine / artifact-evaluator", () => {
         }),
       );
       const result = await evaluateArtifactSubmission(
-        { OPENROUTER_API_KEY: "sk-test" },
+        { AI_SERVICE: {} as never },
         sampleInput,
       );
 
@@ -474,11 +476,11 @@ describe("ai-engine / artifact-evaluator", () => {
     });
 
     it("caps long text responses at 20k chars and file names at 255 chars in the prompt", async () => {
-      mockOpenRouter();
+      mockModelText();
       const longText = "x".repeat(25_000);
       const longName = `${"y".repeat(300)}.xlsx`;
       const result = await evaluateArtifactSubmission(
-        { OPENROUTER_API_KEY: "sk-test" },
+        { AI_SERVICE: {} as never },
         {
           ...fileInput,
           questions: [
@@ -502,7 +504,7 @@ describe("ai-engine / artifact-evaluator", () => {
       );
 
       expect(result.decision).toBe("pass");
-      const payload = vi.mocked(callOpenRouterAI).mock.calls[0]?.[1];
+      const payload = vi.mocked(modelTextProvider).mock.calls[0]?.[1];
       const userMessage = payload?.messages[1].content as string;
       expect(userMessage).toContain("[CONTENT TRUNCATED]");
       expect(userMessage.length).toBeLessThan(25_000);
@@ -527,7 +529,7 @@ describe("ai-engine / artifact-evaluator", () => {
         }));
 
       const respond = (overrides: Record<string, unknown>) =>
-        vi.mocked(callOpenRouterAI).mockResolvedValue(
+        vi.mocked(modelTextProvider).mockResolvedValue(
           JSON.stringify({
             overallScore: 90,
             confidence: 90,
@@ -544,7 +546,7 @@ describe("ai-engine / artifact-evaluator", () => {
       it("recomputes overallScore from rubric rows, ignoring model arithmetic", async () => {
         respond({ overallScore: 90 });
         const result = await evaluateArtifactSubmission(
-          { OPENROUTER_API_KEY: "sk-test" },
+          { AI_SERVICE: {} as never },
           sampleInput,
         );
         expect(result.overallScore).toBe(100);
@@ -556,7 +558,7 @@ describe("ai-engine / artifact-evaluator", () => {
       it("invalidates fabricated evidence, zeroes the row and forces revise_and_resubmit", async () => {
         respond({ rubricRows: makeRows("this text does not exist in the submission") });
         const result = await evaluateArtifactSubmission(
-          { OPENROUTER_API_KEY: "sk-test" },
+          { AI_SERVICE: {} as never },
           sampleInput,
         );
         expect(result.decision).toBe("revise_and_resubmit");
@@ -571,7 +573,7 @@ describe("ai-engine / artifact-evaluator", () => {
       it("invalidates empty evidence and forces revise_and_resubmit", async () => {
         respond({ rubricRows: makeRows("") });
         const result = await evaluateArtifactSubmission(
-          { OPENROUTER_API_KEY: "sk-test" },
+          { AI_SERVICE: {} as never },
           sampleInput,
         );
         expect(result.decision).toBe("revise_and_resubmit");
@@ -581,7 +583,7 @@ describe("ai-engine / artifact-evaluator", () => {
       it("invalidates banned placeholder evidence (e, N/A, None)", async () => {
         respond({ rubricRows: makeRows("e") });
         const result = await evaluateArtifactSubmission(
-          { OPENROUTER_API_KEY: "sk-test" },
+          { AI_SERVICE: {} as never },
           sampleInput,
         );
         expect(result.decision).toBe("revise_and_resubmit");
@@ -591,7 +593,7 @@ describe("ai-engine / artifact-evaluator", () => {
       it("routes low confidence (<60) to human_review even when the LLM says pass", async () => {
         respond({ confidence: 50 });
         const result = await evaluateArtifactSubmission(
-          { OPENROUTER_API_KEY: "sk-test" },
+          { AI_SERVICE: {} as never },
           sampleInput,
         );
         expect(result.decision).toBe("human_review");
@@ -605,7 +607,7 @@ describe("ai-engine / artifact-evaluator", () => {
       it("derives tone from the score, ignoring model tone", async () => {
         respond({ rubricRows: makeRows("operational constraints", 1, { tone: "success" }) });
         const result = await evaluateArtifactSubmission(
-          { OPENROUTER_API_KEY: "sk-test" },
+          { AI_SERVICE: {} as never },
           sampleInput,
         );
         expect(result.decision).toBe("revise_and_resubmit");
@@ -615,7 +617,7 @@ describe("ai-engine / artifact-evaluator", () => {
       it("keeps LLM pass with confidence >= 60 and all rows >= 2", async () => {
         respond({ confidence: 60 });
         const result = await evaluateArtifactSubmission(
-          { OPENROUTER_API_KEY: "sk-test" },
+          { AI_SERVICE: {} as never },
           sampleInput,
         );
         expect(result.decision).toBe("pass");
@@ -625,7 +627,7 @@ describe("ai-engine / artifact-evaluator", () => {
       it("falls back to deterministic evaluation on invalid tone", async () => {
         respond({ rubricRows: makeRows("operational constraints", 3, { tone: "critical" }) });
         const result = await evaluateArtifactSubmission(
-          { OPENROUTER_API_KEY: "sk-test" },
+          { AI_SERVICE: {} as never },
           sampleInput,
         );
         expect(result.provider).toBe("fallback");
@@ -636,7 +638,7 @@ describe("ai-engine / artifact-evaluator", () => {
       it("falls back to deterministic evaluation on invalid level", async () => {
         respond({ rubricRows: makeRows("operational constraints", 3, { level: "Brilliant" }) });
         const result = await evaluateArtifactSubmission(
-          { OPENROUTER_API_KEY: "sk-test" },
+          { AI_SERVICE: {} as never },
           sampleInput,
         );
         expect(result.provider).toBe("fallback");
@@ -646,7 +648,7 @@ describe("ai-engine / artifact-evaluator", () => {
       it("falls back to deterministic evaluation on an invalid decision", async () => {
         respond({ decision: "fail" });
         const result = await evaluateArtifactSubmission(
-          { OPENROUTER_API_KEY: "sk-test" },
+          { AI_SERVICE: {} as never },
           sampleInput,
         );
         expect(result.provider).toBe("fallback");
@@ -656,7 +658,7 @@ describe("ai-engine / artifact-evaluator", () => {
       it("falls back to deterministic evaluation on invalid confidence", async () => {
         respond({ confidence: 150 });
         const result = await evaluateArtifactSubmission(
-          { OPENROUTER_API_KEY: "sk-test" },
+          { AI_SERVICE: {} as never },
           sampleInput,
         );
         expect(result.provider).toBe("fallback");
@@ -666,7 +668,7 @@ describe("ai-engine / artifact-evaluator", () => {
       it("falls back to deterministic evaluation on a missing rubric row", async () => {
         respond({ rubricRows: makeRows().slice(0, 4) });
         const result = await evaluateArtifactSubmission(
-          { OPENROUTER_API_KEY: "sk-test" },
+          { AI_SERVICE: {} as never },
           sampleInput,
         );
         expect(result.provider).toBe("fallback");
@@ -674,9 +676,9 @@ describe("ai-engine / artifact-evaluator", () => {
       });
 
       it("falls back to deterministic evaluation on malformed JSON", async () => {
-        vi.mocked(callOpenRouterAI).mockResolvedValue("{not valid json");
+        vi.mocked(modelTextProvider).mockResolvedValue("{not valid json");
         const result = await evaluateArtifactSubmission(
-          { OPENROUTER_API_KEY: "sk-test" },
+          { AI_SERVICE: {} as never },
           sampleInput,
         );
         expect(result.provider).toBe("fallback");
@@ -687,7 +689,7 @@ describe("ai-engine / artifact-evaluator", () => {
       it("falls back to deterministic evaluation when the schema is violated", async () => {
         respond({ stage2CriticalFailures: { hasFailure: "yes", failuresFound: [] } });
         const result = await evaluateArtifactSubmission(
-          { OPENROUTER_API_KEY: "sk-test" },
+          { AI_SERVICE: {} as never },
           sampleInput,
         );
         expect(result.provider).toBe("fallback");

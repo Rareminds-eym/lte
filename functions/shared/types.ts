@@ -49,6 +49,8 @@ export interface LteEnv {
   /** Shared server-only signing secret for gateway, certificate, catalogue and learning requests. */
   LTE_INTERNAL_SECRET: string;
   OPENROUTER_API_KEY?: string;
+  AI_CORE_LTE_ASSERT_SECRET?: string;
+  AI_SERVICE?: { intelligentCore(request: import('@rareminds-eym/ai-protocol').CoreRequest): Promise<Response> };
   BROWSER_RENDERING_API_TOKEN: string;
   CF_ACCOUNT_ID: string;
   CERTIFICATE_VERIFY_BASE_URL: string;

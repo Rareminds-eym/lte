@@ -7,16 +7,21 @@ import {
 import { createQueryGateway, type QueryGateway } from "@functions/lib/query-gateway";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { callOpenRouterAI } from "../../ai-engine/openrouter";
 import { awardXp } from "../../xp-engine";
 import { processAndSaveArtifactEvaluation } from "../artifact-evaluator";
 import { LTE_CRITERIA_LABELS } from "../response-schema";
 import type { ArtifactEvaluationInput } from "../types";
 
-vi.mock("../../ai-engine/openrouter", () => ({
-  callOpenRouterAI: vi.fn(),
-  DEFAULT_OPENROUTER_MODEL: "test-model",
-}));
+const { modelTextProvider } = vi.hoisted(() => ({ modelTextProvider: vi.fn() }));
+
+vi.mock('../core-client', async importOriginal => {
+  const original = await importOriginal<typeof import('../core-client')>();
+  return { ...original, callCoreEvaluation: vi.fn(async (...[env, actorId, submissionId, system, content]: Parameters<typeof original.callCoreEvaluation>) => {
+    if (env.AI_SERVICE?.intelligentCore) return original.callCoreEvaluation(env, actorId, submissionId, system, content);
+    if (!env.AI_SERVICE) throw new Error('AI core binding unavailable');
+    return { text: await modelTextProvider(env, { messages: [{ role: 'system', content: system }, { role: 'user', content }] }), model: 'test-model' };
+  }) };
+});
 
 vi.mock("../../xp-engine", () => ({
   awardXp: vi.fn().mockResolvedValue({ success: true, xpAwarded: 0, alreadyAwarded: false }),
@@ -130,16 +135,27 @@ beforeEach(() => {
 });
 
 describe("processAndSaveArtifactEvaluation", () => {
+  it('does not apply an uncertain core execution as a final fallback or award XP', async () => {
+    const flows = mockChain(), submissions = mockChain(), progress = mockChain();
+    const gateway = createGateway({ artifact_evaluation_flows: flows, artifact_submissions: submissions, user_module_progress: progress });
+    await expect(processAndSaveArtifactEvaluation(gateway, {
+      AI_CORE_LTE_ASSERT_SECRET: 'lte-only-test-secret-at-least-32-characters',
+      AI_SERVICE: { intelligentCore: async () => Response.json({ data: { duplicate: true, executionId: 'existing-execution' } }) },
+    }, '123e4567-e89b-12d3-a456-426614174000', makeInput(), 'user-1', 'progress-1')).rejects.toMatchObject({ name: 'CoreEvaluationPendingError' });
+    expect(flows.upsert).not.toHaveBeenCalled();
+    expect(submissions.update).not.toHaveBeenCalled();
+    expect(awardXp).not.toHaveBeenCalled();
+  });
   beforeEach(() => {
     vi.mocked(getReviewScope).mockResolvedValue(null);
     vi.mocked(requiresFollowupReview).mockResolvedValue(false);
 
-    vi.mocked(callOpenRouterAI).mockReset();
+    vi.mocked(modelTextProvider).mockReset();
     vi.mocked(awardXp).mockReset();
     vi.mocked(awardXp).mockResolvedValue({ success: true, xpAwarded: 0, alreadyAwarded: false });
   });
 
-  it("routes the missing-key fallback to human_review with 0 XP and neutral progress", async () => {
+  it("routes missing core configuration to human_review with 0 XP and neutral progress", async () => {
     const flows = mockChain();
     const submissions = mockChain();
     const progress = mockChain();
@@ -151,7 +167,7 @@ describe("processAndSaveArtifactEvaluation", () => {
 
     const result = await processAndSaveArtifactEvaluation(
       gateway,
-      { OPENROUTER_API_KEY: "" },
+      {},
       "submission-1",
       makeInput(),
       "user-1",
@@ -185,7 +201,7 @@ describe("processAndSaveArtifactEvaluation", () => {
   });
 
   it("persists a passing final-artifact attempt 1 and awards final_artifact_accepted_1 XP", async () => {
-    vi.mocked(callOpenRouterAI).mockResolvedValue(aiResponse("pass", 90));
+    vi.mocked(modelTextProvider).mockResolvedValue(aiResponse("pass", 90));
     const flows = mockChain();
     const submissions = mockChain();
     const progress = mockChain();
@@ -197,7 +213,7 @@ describe("processAndSaveArtifactEvaluation", () => {
 
     const result = await processAndSaveArtifactEvaluation(
       gateway,
-      { OPENROUTER_API_KEY: "sk-test" },
+      { AI_SERVICE: {} as never },
       "submission-1",
       makeInput(),
       "user-1",
@@ -237,12 +253,12 @@ describe("processAndSaveArtifactEvaluation", () => {
   });
 
   it("selects the tiered XP event type by attempt for later passes", async () => {
-    vi.mocked(callOpenRouterAI).mockResolvedValue(aiResponse("pass", 90));
+    vi.mocked(modelTextProvider).mockResolvedValue(aiResponse("pass", 90));
     const gateway = createGateway({});
 
     await processAndSaveArtifactEvaluation(
       gateway,
-      { OPENROUTER_API_KEY: "sk-test" },
+      { AI_SERVICE: {} as never },
       "submission-1",
       makeInput({ artifactType: "practice", attemptNo: 2 }),
       "user-1",
@@ -261,7 +277,7 @@ describe("processAndSaveArtifactEvaluation", () => {
     vi.mocked(awardXp).mockClear();
     await processAndSaveArtifactEvaluation(
       gateway,
-      { OPENROUTER_API_KEY: "sk-test" },
+      { AI_SERVICE: {} as never },
       "submission-2",
       makeInput({ attemptNo: 4 }),
       "user-1",
@@ -280,7 +296,7 @@ describe("processAndSaveArtifactEvaluation", () => {
 
   it("awards failure XP when a pass decision is overridden by low confidence (human_review is neutral)", async () => {
     // Confidence below MIN_AI_CONFIDENCE (60) overrides a pass to human_review.
-    vi.mocked(callOpenRouterAI).mockResolvedValue(aiResponse("pass", 40));
+    vi.mocked(modelTextProvider).mockResolvedValue(aiResponse("pass", 40));
     const flows = mockChain();
     const submissions = mockChain();
     const progress = mockChain();
@@ -292,7 +308,7 @@ describe("processAndSaveArtifactEvaluation", () => {
 
     const result = await processAndSaveArtifactEvaluation(
       gateway,
-      { OPENROUTER_API_KEY: "sk-test" },
+      { AI_SERVICE: {} as never },
       "submission-1",
       makeInput(),
       "user-1",
@@ -309,7 +325,7 @@ describe("processAndSaveArtifactEvaluation", () => {
   });
 
   it("throws on evaluation-flow persist failure so the submit flow can roll back", async () => {
-    vi.mocked(callOpenRouterAI).mockResolvedValue(aiResponse("pass", 90));
+    vi.mocked(modelTextProvider).mockResolvedValue(aiResponse("pass", 90));
     const flows = mockChain();
     flows.upsert = vi.fn(() => Promise.resolve(err("flows table down")));
     const gateway = createGateway({ artifact_evaluation_flows: flows });
@@ -317,7 +333,7 @@ describe("processAndSaveArtifactEvaluation", () => {
     await expect(
       processAndSaveArtifactEvaluation(
         gateway,
-        { OPENROUTER_API_KEY: "sk-test" },
+        { AI_SERVICE: {} as never },
         "submission-1",
         makeInput(),
         "user-1",
@@ -327,7 +343,7 @@ describe("processAndSaveArtifactEvaluation", () => {
   });
 
   it("throws on submission status update failure", async () => {
-    vi.mocked(callOpenRouterAI).mockResolvedValue(aiResponse("pass", 90));
+    vi.mocked(modelTextProvider).mockResolvedValue(aiResponse("pass", 90));
     const submissions = mockChain();
     submissions.update = failingUpdate("update failed");
     const gateway = createGateway({ artifact_submissions: submissions });
@@ -335,7 +351,7 @@ describe("processAndSaveArtifactEvaluation", () => {
     await expect(
       processAndSaveArtifactEvaluation(
         gateway,
-        { OPENROUTER_API_KEY: "sk-test" },
+        { AI_SERVICE: {} as never },
         "submission-1",
         makeInput(),
         "user-1",
@@ -345,7 +361,7 @@ describe("processAndSaveArtifactEvaluation", () => {
   });
 
   it("throws on module progress update failure", async () => {
-    vi.mocked(callOpenRouterAI).mockResolvedValue(aiResponse("pass", 90));
+    vi.mocked(modelTextProvider).mockResolvedValue(aiResponse("pass", 90));
     const progress = mockChain();
     progress.update = failingUpdate("progress down");
     const gateway = createGateway({ user_module_progress: progress });
@@ -353,7 +369,7 @@ describe("processAndSaveArtifactEvaluation", () => {
     await expect(
       processAndSaveArtifactEvaluation(
         gateway,
-        { OPENROUTER_API_KEY: "sk-test" },
+        { AI_SERVICE: {} as never },
         "submission-1",
         makeInput(),
         "user-1",
@@ -363,7 +379,7 @@ describe("processAndSaveArtifactEvaluation", () => {
   });
 
   it("swallows XP award failures after the evaluation is persisted", async () => {
-    vi.mocked(callOpenRouterAI).mockResolvedValue(aiResponse("pass", 90));
+    vi.mocked(modelTextProvider).mockResolvedValue(aiResponse("pass", 90));
     vi.mocked(awardXp).mockRejectedValue(new Error("xp engine down"));
     const flows = mockChain();
     const submissions = mockChain();
@@ -376,7 +392,7 @@ describe("processAndSaveArtifactEvaluation", () => {
 
     const result = await processAndSaveArtifactEvaluation(
       gateway,
-      { OPENROUTER_API_KEY: "sk-test" },
+      { AI_SERVICE: {} as never },
       "submission-1",
       makeInput(),
       "user-1",
@@ -395,7 +411,7 @@ describe("required staff review policy", () => {
     vi.mocked(requiresFollowupReview).mockResolvedValue(false);
     vi.mocked(getReviewScope).mockResolvedValue(null);
     vi.mocked(getReviewPolicy).mockResolvedValue({ evaluationMode: "ai_first" });
-    vi.mocked(callOpenRouterAI).mockResolvedValue(aiResponse("pass", 75));
+    vi.mocked(modelTextProvider).mockResolvedValue(aiResponse("pass", 75));
   });
   const scope = {
     scopeId: "00000000-0000-4000-8000-000000000001",
@@ -410,7 +426,7 @@ describe("required staff review policy", () => {
   const evaluate = () =>
     processAndSaveArtifactEvaluation(
       createGateway({}),
-      { OPENROUTER_API_KEY: "test" },
+      { AI_SERVICE: {} as never },
       "submission-1",
       makeInput(),
       "learner-1",
@@ -444,24 +460,24 @@ describe("required staff review policy", () => {
     vi.mocked(getReviewPolicy).mockRejectedValue(new Error("policy authority unavailable"));
     await expect(evaluate()).rejects.toThrow(/temporarily unavailable/);
     // Nothing is guessed: no AI call, no XP, no half-saved review.
-    expect(callOpenRouterAI).not.toHaveBeenCalled();
+    expect(modelTextProvider).not.toHaveBeenCalled();
     expect(awardXp).not.toHaveBeenCalled();
     expect(ensureAndAssignReview).not.toHaveBeenCalled();
   });
   it("refuses to evaluate an AI-first organization when its scope settings cannot be read", async () => {
     vi.mocked(getReviewScope).mockRejectedValue(new Error("scope authority unavailable"));
     await expect(evaluate()).rejects.toThrow(/temporarily unavailable/);
-    expect(callOpenRouterAI).not.toHaveBeenCalled();
+    expect(modelTextProvider).not.toHaveBeenCalled();
   });
   it("refuses to evaluate when the follow-up check cannot be made", async () => {
     vi.mocked(requiresFollowupReview).mockRejectedValue(new Error("db down"));
     await expect(evaluate()).rejects.toThrow(/temporarily unavailable/);
-    expect(callOpenRouterAI).not.toHaveBeenCalled();
+    expect(modelTextProvider).not.toHaveBeenCalled();
   });
   it("never calls the AI and routes straight to staff when the organization is human-review-only", async () => {
     vi.mocked(getReviewPolicy).mockResolvedValue({ evaluationMode: "human_only" });
     const result = await evaluate();
-    expect(callOpenRouterAI).not.toHaveBeenCalled();
+    expect(modelTextProvider).not.toHaveBeenCalled();
     expect(result.decision).toBe("human_review");
     expect(result.provider).toBe("none");
     expect(result.evaluationSource).toBe("human_only");
@@ -479,13 +495,13 @@ describe("required staff review policy", () => {
     vi.mocked(getReviewPolicy).mockResolvedValue({ evaluationMode: "human_only" });
     vi.mocked(getReviewScope).mockResolvedValue(null);
     const result = await evaluate();
-    expect(callOpenRouterAI).not.toHaveBeenCalled();
+    expect(modelTextProvider).not.toHaveBeenCalled();
     expect(result.evaluationSource).toBe("human_only");
   });
   it("does not need the class/program scope at all for a human-only organization", async () => {
     vi.mocked(getReviewPolicy).mockResolvedValue({ evaluationMode: "human_only" });
     vi.mocked(getReviewScope).mockRejectedValue(new Error("scope lookup failed"));
     expect((await evaluate()).evaluationSource).toBe("human_only");
-    expect(callOpenRouterAI).not.toHaveBeenCalled();
+    expect(modelTextProvider).not.toHaveBeenCalled();
   });
 });

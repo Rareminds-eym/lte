@@ -7,11 +7,10 @@ import {
 import { asQueryGateway, type QueryGatewaySource } from "@functions/lib/query-gateway";
 import { apiLogger } from "@functions/shared/logger";
 import {
-  callOpenRouterAI,
   DEFAULT_OPENROUTER_MODEL,
-  type OpenRouterChatRequest,
 } from "../ai-engine";
 import type { LteEnv } from "../types";
+import { callCoreEvaluation, CoreEvaluationPendingError, type CoreEvaluationEnv } from './core-client';
 import { awardXp } from "../xp-engine";
 import { METRIC, metrics } from "./metrics";
 import {
@@ -514,27 +513,29 @@ export function buildEvaluationUserContent(
 }
 
 export async function evaluateArtifactSubmission(
-  env: Pick<LteEnv, "OPENROUTER_API_KEY">,
+  env: CoreEvaluationEnv,
   input: ArtifactEvaluationInput,
   submissionId?: string,
   confidenceThreshold?: number,
+  executionActor?: { userId: string },
 ): Promise<AIEvaluationResult> {
   const startedAt = performance.now();
   try {
-    return await evaluateArtifactSubmissionCore(env, input, submissionId, confidenceThreshold);
+    return await evaluateArtifactSubmissionCore(env, input, submissionId, confidenceThreshold, executionActor);
   } finally {
     metrics.observe(METRIC.EVALUATION_DURATION, Math.round(performance.now() - startedAt));
   }
 }
 
 async function evaluateArtifactSubmissionCore(
-  env: Pick<LteEnv, "OPENROUTER_API_KEY">,
+  env: CoreEvaluationEnv,
   input: ArtifactEvaluationInput,
   submissionId?: string,
   confidenceThreshold?: number,
+  executionActor?: { userId: string },
 ): Promise<AIEvaluationResult> {
   const passingScore = input.passingScore ?? 60;
-  const modelToUse = EVALUATION_MODEL;
+  let modelToUse = EVALUATION_MODEL;
 
   const submissionCheck = checkArtifactAssessability(input);
   if (!submissionCheck.isAssessable) {
@@ -547,12 +548,6 @@ async function evaluateArtifactSubmissionCore(
     return generateUnassessableResult(input, submissionCheck);
   }
 
-  if (!env.OPENROUTER_API_KEY) {
-    apiLogger.info("OPENROUTER_API_KEY not configured. Using deterministic fallback evaluator.");
-    metrics.inc(METRIC.FALLBACK_USED);
-    return generateFallbackEvaluation(input);
-  }
-
   const promptContent = buildEvaluationUserContent(input, passingScore);
   // P1-2: total prompt-size guard - rebuild with a reduced snippet budget if
   // the default caps still exceed the hard cap.
@@ -561,20 +556,12 @@ async function evaluateArtifactSubmissionCore(
       ? buildEvaluationUserContent(input, passingScore, MAX_PROMPT_CHARS)
       : promptContent;
 
-  const requestPayload: OpenRouterChatRequest = {
-    model: modelToUse,
-    messages: [
-      { role: "system", content: SYSTEM_PROMPT },
-      { role: "user", content: `Evaluate this learner artifact submission:\n${finalPrompt}` },
-    ],
-    response_format: { type: "json_object" },
-    temperature: EVALUATION_TEMPERATURE,
-    max_tokens: EVALUATION_MAX_TOKENS,
-  };
-
   try {
     const startedAt = performance.now();
-    const rawContent = await callOpenRouterAI(env, requestPayload);
+    if (!submissionId || !executionActor?.userId) throw new Error('Authorized submission identity is required for AI core');
+    const output = await callCoreEvaluation(env, executionActor.userId, submissionId, SYSTEM_PROMPT, `Evaluate this learner artifact submission:\n${finalPrompt}`);
+    const rawContent = output.text;
+    modelToUse = output.model!;
     const latencyMs = Math.round(performance.now() - startedAt);
     // JSON or Zod failure (Part 5) falls through to the deterministic fallback.
     const cleaned = rawContent.replace(/```(json)?/g, "").trim();
@@ -643,7 +630,7 @@ async function evaluateArtifactSubmissionCore(
       : parsed.feedback ||
         (isPass ? "Pass: All essential criteria demonstrated." : "Revise and resubmit required.");
 
-    apiLogger.info("OpenRouter artifact evaluation completed", {
+    apiLogger.info("Artifact AI evaluation completed", {
       decision: validatedDecision,
       latencyMs,
       promptCharCount: promptContent.length,
@@ -662,11 +649,11 @@ async function evaluateArtifactSubmissionCore(
       singleImprovementPoint: parsed.singleImprovementPoint || fallback.singleImprovementPoint,
       calculatedXp,
       modelUsed: modelToUse,
-      provider: "openrouter",
+      provider: "workers-ai",
       requiresManualReview: false,
       evaluationSource: "ai",
       debugTelemetry: buildTelemetry(input, {
-        provider: "openrouter",
+        provider: "workers-ai",
         latencyMs,
         modelUsed: modelToUse,
         calculatedXp,
@@ -681,12 +668,13 @@ async function evaluateArtifactSubmissionCore(
       }),
     };
   } catch (error) {
+    if (error instanceof CoreEvaluationPendingError) throw error;
     if ((error as Error)?.name === "ZodError") {
       metrics.inc(METRIC.SCHEMA_VALIDATION_FAILURES);
     }
     metrics.inc(METRIC.FALLBACK_USED);
     apiLogger.error(
-      "Failed to run OpenRouter AI evaluation. Falling back to deterministic rules.",
+      "Artifact AI evaluation failed; existing human-review fallback applied.",
       error,
       {
         submissionId,
@@ -700,7 +688,7 @@ async function evaluateArtifactSubmissionCore(
 
 export async function processAndSaveArtifactEvaluation(
   source: QueryGatewaySource,
-  env: Pick<LteEnv, "OPENROUTER_API_KEY"> & Partial<LteEnv>,
+  env: CoreEvaluationEnv,
   submissionId: string,
   input: ArtifactEvaluationInput,
   userId: string,
@@ -745,7 +733,7 @@ export async function processAndSaveArtifactEvaluation(
   }
   const evaluated = aiSkipped
     ? generateHumanOnlyEvaluation(input)
-    : await evaluateArtifactSubmission(env, input, submissionId, confidenceThreshold);
+    : await evaluateArtifactSubmission(env, input, submissionId, confidenceThreshold, { userId });
   const evalContext = {
     submissionId,
     artifactId: input.artifactId,

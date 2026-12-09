@@ -24,7 +24,8 @@
     "tailwind-merge": "3.6.0",
     "wrangler": "4.120.1",
     "zod": "4.4.3",
-    "zustand": "5.0.14"
+    "zustand": "5.0.14",
+    "@rareminds-eym/ai-protocol": "file:../skill-echosystem-packages/ai-protocol"
   },
   "scripts": {
     "start": "npm run build:dev && concurrently -n \"workers,pages\" -c \"yellow,magenta\" \"npm run workers:dev\" \"npm run pages:dev\"",
@@ -74,7 +75,7 @@
     "ci": "npm run lint:files && npm run lint:console && npm run lint:lengths && npm run lint:biome && npm run lint:secrets && npm run lint && npm run typecheck && vitest run",
     "workers:dev": "npm run workers:sso",
     "workers:sso": "npm --prefix ../sso-worker run dev",
-    "pages:dev": "wrangler pages dev dist --compatibility-date=2026-06-08 --port=8789 --service SSO_SERVICE=sso-api#SsoWorker",
+    "pages:dev": "wrangler pages dev dist --compatibility-date=2026-06-08 --port=8789 --service SSO_SERVICE=sso-api#SsoWorker --service AI_SERVICE=ai-api#AiService",
     "pages:build": "npm run build",
     "certificates:test:local": "node scripts/certificates/run-local.mjs",
     "certificates:styles": "node scripts/certificates/templateStyles.mjs",

@@ -1,4 +1,5 @@
 import * as evaluator from "@functions/lib/artifact-evaluator";
+import { CoreEvaluationPendingError } from '@functions/lib/artifact-evaluator/core-client';
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as XLSX from "../../../../../vendor/sheetjs/xlsx-0.20.3/xlsx.mjs";
 import {
@@ -35,6 +36,20 @@ vi.mock("@functions/lib/human-review/service", async (importOriginal) => ({
   ensureAndAssignReview: async () => undefined,
 }));
 describe("artifact submission queries", () => {
+  it('preserves an accepted pending core submission and its uploaded file', async () => {
+    const evaluation = vi.spyOn(evaluator, 'processAndSaveArtifactEvaluation').mockRejectedValueOnce(new CoreEvaluationPendingError('existing-execution'));
+    const chains = createSubmitChains(), env = createEnv();
+    try {
+      const result = await submitArtifactSubmission(createSupabase(chains), env, 'user-1',
+        { artifact_id: 'artifact-1', answers: [{ question_id: 'question-1' }] },
+        new Map([['question-1', createTestFile([xlsxBuffer], 'answer.xlsx', { type: XLSX_CONTENT_TYPE })]]));
+      expect(result.evaluation_status).toBe('pending');
+      expect(result.evaluation).toBeUndefined();
+      expect(chains.artifact_submissions.delete).not.toHaveBeenCalled();
+      expect(env.STORAGE_BUCKET.delete).not.toHaveBeenCalled();
+      expect(progress.recalculate).not.toHaveBeenCalled();
+    } finally { evaluation.mockRestore(); }
+  });
   beforeEach(() => {
     progress.recalculate.mockReset().mockResolvedValue(undefined);
     vi.spyOn(crypto, "randomUUID").mockReturnValue("00000000-0000-4000-8000-000000000001");

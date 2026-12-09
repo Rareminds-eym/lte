@@ -31,6 +31,12 @@ binding = "SSO_SERVICE"
 service = "sso-api"
 entrypoint = "SsoWorker"
 
+# Intelligent Core cutover stays disabled until the matching Worker policy is enabled.
+[[services]]
+binding = "AI_SERVICE"
+service = "ai-api"
+entrypoint = "AiService"
+
 [[queues.producers]]
 queue = "lte-asset-validation"
 binding = "LTE_ASSET_VALIDATION_QUEUE"

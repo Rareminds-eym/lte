@@ -1,17 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { evaluateArtifactSubmission } from "../artifact-evaluator";
+import { evaluateArtifactSubmission as evaluateSubmission } from "../artifact-evaluator";
 import { type ParsedRubricRow, validateRubricEvidence } from "../response-schema";
 import type { ArtifactEvaluationInput } from "../types";
 
-const { callOpenRouterAI } = vi.hoisted(() => ({ callOpenRouterAI: vi.fn() }));
+const { modelTextProvider } = vi.hoisted(() => ({ modelTextProvider: vi.fn() }));
 
-vi.mock("@functions/lib/ai-engine/openrouter", () => ({
-  callOpenRouterAI,
-  DEFAULT_OPENROUTER_MODEL: "google/gemini-2.5-flash",
-  OPENROUTER_API_URL: "https://openrouter.ai/api/v1/chat/completions",
-  DEFAULT_OPENROUTER_SITE_NAME: "LTE",
-  DEFAULT_OPENROUTER_SITE_URL: "https://lte.rareminds.in",
-}));
+vi.mock('../core-client', async importOriginal => {
+  const original = await importOriginal<typeof import('../core-client')>();
+  return { ...original, callCoreEvaluation: vi.fn(async (...[env, actorId, submissionId, system, content]: Parameters<typeof original.callCoreEvaluation>) => {
+    if (env.AI_SERVICE?.intelligentCore) return original.callCoreEvaluation(env, actorId, submissionId, system, content);
+    if (!env.AI_SERVICE) throw new Error('AI core binding unavailable');
+    return { text: await modelTextProvider(env, { messages: [{ role: 'system', content: system }, { role: 'user', content }] }), model: 'test-model' };
+  }) };
+});
+
+const evaluateArtifactSubmission = (env: Parameters<typeof evaluateSubmission>[0], input: ArtifactEvaluationInput) =>
+  evaluateSubmission(env, input, '123e4567-e89b-12d3-a456-426614174000', undefined, { userId: 'user-1' });
 
 describe("Template vs Learner Evidence Handling & Hierarchy Context", () => {
   const baseInput: ArtifactEvaluationInput = {
@@ -52,7 +56,7 @@ Row 6: Exact response excerpt=Log excerpt sustained 14k records/day vs 10k capac
 Row 7: Workflow Owner=Shift supervisor escalated batch frequency to 10 minutes`;
 
   beforeEach(() => {
-    callOpenRouterAI.mockReset();
+    modelTextProvider.mockReset();
   });
 
   describe("validateRubricEvidence with templateContent", () => {
@@ -136,7 +140,7 @@ Row 7: Workflow Owner=Shift supervisor escalated batch frequency to 10 minutes`;
 
   describe("evaluateArtifactSubmission with template & hierarchy context", () => {
     it("forces revise_and_resubmit when model awards credit based on template content", async () => {
-      vi.mocked(callOpenRouterAI).mockResolvedValue(
+      vi.mocked(modelTextProvider).mockResolvedValue(
         JSON.stringify({
           overallScore: 100,
           confidence: 90,
@@ -191,7 +195,7 @@ Row 7: Workflow Owner=Shift supervisor escalated batch frequency to 10 minutes`;
       );
 
       const result = await evaluateArtifactSubmission(
-        { OPENROUTER_API_KEY: "sk-test" },
+        { AI_SERVICE: {} as never },
         {
           ...baseInput,
           answers: [
@@ -212,7 +216,7 @@ Row 7: Workflow Owner=Shift supervisor escalated batch frequency to 10 minutes`;
     });
 
     it("serializes evaluationContext and templateContext into prompt payload", async () => {
-      vi.mocked(callOpenRouterAI).mockResolvedValue(
+      vi.mocked(modelTextProvider).mockResolvedValue(
         JSON.stringify({
           overallScore: 100,
           confidence: 90,
@@ -250,7 +254,7 @@ Row 7: Workflow Owner=Shift supervisor escalated batch frequency to 10 minutes`;
       };
 
       const result = await evaluateArtifactSubmission(
-        { OPENROUTER_API_KEY: "sk-test" },
+        { AI_SERVICE: {} as never },
         {
           ...baseInput,
           evaluationContext,
@@ -268,7 +272,7 @@ Row 7: Workflow Owner=Shift supervisor escalated batch frequency to 10 minutes`;
       expect(result.decision).toBe("pass");
       expect(result.overallScore).toBe(100);
 
-      const payload = vi.mocked(callOpenRouterAI).mock.calls[0]?.[1];
+      const payload = vi.mocked(modelTextProvider).mock.calls[0]?.[1];
       const userMessage = payload?.messages[1].content as string;
 
       expect(userMessage).toContain("ITS-CAP-037");
@@ -281,7 +285,7 @@ Row 7: Workflow Owner=Shift supervisor escalated batch frequency to 10 minutes`;
     });
 
     it("evaluates gracefully without evaluationContext or templateContent", async () => {
-      vi.mocked(callOpenRouterAI).mockResolvedValue(
+      vi.mocked(modelTextProvider).mockResolvedValue(
         JSON.stringify({
           overallScore: 100,
           confidence: 90,
@@ -302,7 +306,7 @@ Row 7: Workflow Owner=Shift supervisor escalated batch frequency to 10 minutes`;
       );
 
       const result = await evaluateArtifactSubmission(
-        { OPENROUTER_API_KEY: "sk-test" },
+        { AI_SERVICE: {} as never },
         {
           ...baseInput,
           answers: [

@@ -1,5 +1,6 @@
 import { recalculateSubmissionLevelProgress } from "@functions/api/v1/courses/progressQueries";
 import type { ArtifactEvaluationInput } from "@functions/lib/artifact-evaluator";
+import { CoreEvaluationPendingError } from '@functions/lib/artifact-evaluator/core-client';
 import {
   extractArtifactContent,
   METRIC,
@@ -361,7 +362,7 @@ export interface ArtifactSubmissionResult {
 
 export async function submitArtifactSubmission(
   source: QueryGatewaySource,
-  env: Pick<LteEnv, "STORAGE_BUCKET" | "R2_PUBLIC_DOMAIN" | "OPENROUTER_API_KEY">,
+  env: Pick<LteEnv, "STORAGE_BUCKET" | "R2_PUBLIC_DOMAIN" | "AI_SERVICE" | "AI_CORE_LTE_ASSERT_SECRET">,
   userId: string,
   input: CompleteSubmissionInput,
   filesByQuestionId: Map<string, File>,
@@ -582,6 +583,11 @@ export async function submitArtifactSubmission(
     // answers, files and evaluation flows) so a retried idempotency key
     // re-runs the whole flow instead of returning a half-built "duplicate"
     // submission. Best-effort: the original error always wins.
+    if (error instanceof CoreEvaluationPendingError) {
+      return { submission_id: submission.id, attempt_no: submission.attempt_no,
+        version_label: submission.version_label ?? `v${submission.attempt_no}`, submitted_at: submission.submitted_at,
+        status: 'submitted', evaluation_status: 'pending', duplicate: false, files: uploadedFiles };
+    }
     await rollbackArtifactSubmission(source, env, submission.id, uploadedObjectKeys);
     throw error;
   }
@@ -670,7 +676,7 @@ async function cleanupUploadedObjects(
  */
 async function buildDuplicateSubmissionResponse(
   source: QueryGatewaySource,
-  env: Pick<LteEnv, "STORAGE_BUCKET" | "R2_PUBLIC_DOMAIN" | "OPENROUTER_API_KEY">,
+  env: Pick<LteEnv, "STORAGE_BUCKET" | "R2_PUBLIC_DOMAIN" | "AI_SERVICE" | "AI_CORE_LTE_ASSERT_SECRET">,
   userId: string,
   submission: ArtifactSubmissionRow,
 ): Promise<ArtifactSubmissionResult> {
@@ -697,7 +703,14 @@ async function buildDuplicateSubmissionResponse(
   // A duplicate with no flow died mid-evaluation. Re-run from persisted data.
   let currentFlow = flow;
   if (!currentFlow) {
-    currentFlow = await rerunEvaluationForDuplicateSubmission(source, env, userId, submission);
+    try { currentFlow = await rerunEvaluationForDuplicateSubmission(source, env, userId, submission); }
+    catch (error) {
+      if (!(error instanceof CoreEvaluationPendingError)) throw error;
+      return { submission_id: submission.id, attempt_no: submission.attempt_no,
+        version_label: submission.version_label ?? `v${submission.attempt_no}`, submitted_at: submission.submitted_at,
+        status: 'submitted', evaluation_status: 'pending', duplicate: true,
+        files: (fileRows ?? []).map(file => ({ file_id: file.id, question_id: file.question_id, file_name: file.file_name })) };
+    }
     if (!currentFlow) {
       throw new Error(
         `Evaluation re-run completed without a flow row (submission ${submission.id}).`,
@@ -781,7 +794,7 @@ async function fetchCurrentEvaluationFlow(
  */
 async function rerunEvaluationForDuplicateSubmission(
   source: QueryGatewaySource,
-  env: Pick<LteEnv, "STORAGE_BUCKET" | "R2_PUBLIC_DOMAIN" | "OPENROUTER_API_KEY">,
+  env: Pick<LteEnv, "STORAGE_BUCKET" | "R2_PUBLIC_DOMAIN" | "AI_SERVICE" | "AI_CORE_LTE_ASSERT_SECRET">,
   userId: string,
   submission: ArtifactSubmissionRow,
 ): Promise<EvaluationFlowRow | null> {

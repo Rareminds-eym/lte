@@ -36,7 +36,7 @@ export interface SubmissionCheckResult {
 }
 
 export interface ArtifactDebugTelemetry {
-  provider: "openrouter" | "fallback" | "none";
+  provider: "openrouter" | "workers-ai" | "fallback" | "none";
   latencyMs: number | null;
   modelUsed: string;
   timestamp: string;
@@ -66,7 +66,7 @@ export interface AIEvaluationResult {
   calculatedXp: number;
   modelUsed: string;
   /** "none": no evaluator ran because the institution chose human-review-only. */
-  provider: "openrouter" | "fallback" | "none";
+  provider: "openrouter" | "workers-ai" | "fallback" | "none";
   /** True whenever the result came from the deterministic fallback instead of the LLM. */
   requiresManualReview: boolean;
   /** "ai" for LLM evaluation, "fallback" for the deterministic rules engine,
