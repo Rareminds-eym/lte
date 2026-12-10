@@ -12,10 +12,7 @@ export function createHandlers(dependencies: CatalogDependencies) {
     { params }: { params: Promise<{ jobId: string }> },
   ): Promise<HttpResponse> {
     try {
-      const { user, error: authError } = await authenticateSSORequest(request, [
-        "super_admin",
-        "platform_admin",
-      ]);
+      const { user, error: authError } = await authenticateSSORequest(request, ["catalog.publish"]);
 
       if (authError || !user) {
         return (
