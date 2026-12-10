@@ -1,6 +1,7 @@
 import type React from "react";
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useLearningPath } from "@/entities/active-learning-path";
 import {
   LTE_STAGE_SEQUENCE,
   normalizeLteStageName,
@@ -10,6 +11,7 @@ import {
   useStartLevelProgress,
 } from "@/entities/course";
 import { useAuthStore } from "@/entities/session";
+import { buildAssessmentUrl } from "@/features/start-assessment";
 import {
   LevelHeroBanner,
   LevelModuleList,
@@ -43,11 +45,25 @@ export const LevelModulesPage: React.FC = () => {
   const { data: levelData, isLoading, error } = useLevelDetails(levelId, resolvedCode);
   const { mutate: startLevel } = useStartLevelProgress();
 
+  const needsAssessment = useLearningPath((s) => s.needsAssessment);
+  const activeLearningPathLoading = useLearningPath((s) => s.activeLearningPathLoading);
+
+  // A learner with no active learning path at all (never taken the assessment, or no
+  // track chosen yet) cannot have course progress tracked here - role readiness and
+  // level progress both require one. Send them to establish a track first, then
+  // bring them straight back to this exact course level, instead of letting progress
+  // calls fail with a raw "no active learning path" error.
   useEffect(() => {
-    if (levelId) {
+    if (!activeLearningPathLoading && needsAssessment) {
+      window.location.href = buildAssessmentUrl(window.location.pathname);
+    }
+  }, [activeLearningPathLoading, needsAssessment]);
+
+  useEffect(() => {
+    if (levelId && !activeLearningPathLoading && !needsAssessment) {
       startLevel(levelId);
     }
-  }, [levelId, startLevel]);
+  }, [levelId, startLevel, activeLearningPathLoading, needsAssessment]);
 
   useEffect(() => {
     if (
@@ -63,7 +79,7 @@ export const LevelModulesPage: React.FC = () => {
     }
   }, [activeCourse, capabilitySlug, levelId, navigate]);
 
-  if (isLoading) {
+  if (isLoading || activeLearningPathLoading || needsAssessment) {
     return <LevelModulesSkeleton />;
   }
 

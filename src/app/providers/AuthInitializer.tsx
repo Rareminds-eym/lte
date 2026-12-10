@@ -69,6 +69,15 @@ export const AuthInitializer: React.FC<AuthInitializerProps> = ({ children }) =>
     return code && state ? { code, state, redirectUri, targetNext } : null;
   }, [searchParams, targetNext, isAuthenticated]);
 
+  // A live LTE session means no token exchange is needed for this callback visit, but the
+  // `next` deep link must still be honored — otherwise it's silently discarded (learner
+  // lands on /dashboard) whenever they already have an open LTE session, which is a common
+  // case (e.g. an LTE tab left open), not just a one-off test artifact.
+  const alreadyAuthenticatedCallback = useMemo(() => {
+    if (!isAuthenticated) return false;
+    return Boolean(searchParams.get("code") && searchParams.get("state"));
+  }, [isAuthenticated, searchParams]);
+
   // 1. Initial silent session refresh (skip on callback flows)
   useEffect(() => {
     if (location.pathname.startsWith("/auth/callback") || callbackParams) {
@@ -136,6 +145,18 @@ export const AuthInitializer: React.FC<AuthInitializerProps> = ({ children }) =>
     };
   }, [callbackParams, exchangeCode, isAuthenticated, navigate, targetNext]);
 
+  // 2b. Already authenticated, but arrived via an SSO callback URL (e.g. a deep link from
+  // SkillPassport while an LTE session is still live): skip the exchange, honor `next`.
+  useEffect(() => {
+    if (!alreadyAuthenticatedCallback) return;
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.searchParams.delete("code");
+    cleanUrl.searchParams.delete("state");
+    cleanUrl.searchParams.delete("next");
+    window.history.replaceState({}, "", cleanUrl.pathname + (cleanUrl.search ? cleanUrl.search : ""));
+    navigate(targetNext, { replace: true });
+  }, [alreadyAuthenticatedCallback, targetNext, navigate]);
+
   // 3. Orchestrate active learning path fetching once authenticated
   useEffect(() => {
     if (initialized && isAuthenticated && user?.id) {
@@ -153,6 +174,10 @@ export const AuthInitializer: React.FC<AuthInitializerProps> = ({ children }) =>
 
   // SSO callback flow: always show ApplicationLoader until exchange resolves.
   if (callbackParams || location.pathname.startsWith("/auth/callback")) {
+    if (alreadyAuthenticatedCallback) {
+      // Session is already live; effect 2b above handles navigating to targetNext.
+      return <ApplicationLoader message="Redirecting…" />;
+    }
     if (!callbackParams) {
       // Bare /auth/callback with no params — bounce to landing
       navigate("/", { replace: true });

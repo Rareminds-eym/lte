@@ -1,6 +1,7 @@
 import type React from "react";
-import { getLogger, getSkillpassportUrl } from "@/shared/config";
+import { getLogger } from "@/shared/config";
 import { Button, toast } from "@/shared/ui";
+import { buildAssessmentUrl } from "../lib/buildAssessmentUrl";
 
 interface StartAssessmentButtonProps {
   className?: string;
@@ -17,11 +18,7 @@ export const StartAssessmentButton: React.FC<StartAssessmentButtonProps> = ({
 }) => {
   const handleStart = () => {
     try {
-      const origin = window.location.origin;
-      const skillUrl = getSkillpassportUrl();
-      const redirectUri = encodeURIComponent(`${origin}/my-courses`);
-      const targetUrl = `${skillUrl}/learner/assessment/test?source=lte&target_app=lte&redirect_uri=${redirectUri}`;
-      window.location.href = targetUrl;
+      window.location.href = buildAssessmentUrl();
     } catch (err) {
       getLogger("StartAssessment").error("Failed to resolve SkillPassport URL", err);
       toast.error("Unable to start assessment: service configuration is missing.");

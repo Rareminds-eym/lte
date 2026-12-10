@@ -132,6 +132,22 @@ describe("AuthInitializer", () => {
     });
   });
 
+  it("honors `next` without an exchange when already authenticated (live LTE session)", async () => {
+    const exchangeCodeSpy = vi.fn().mockResolvedValue(undefined);
+    useAuthStore.setState({
+      isAuthenticated: true,
+      initialized: true,
+      loading: false,
+      exchangeCode: exchangeCodeSpy,
+    });
+    renderAuthInitializer("/auth/callback?code=abc&state=def&next=%2Fmy-courses%2FSEC-OPS-01");
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/my-courses/SEC-OPS-01", { replace: true });
+    });
+    expect(exchangeCodeSpy).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalledWith("/", { replace: true });
+  });
+
   it("shows an error message and action buttons when SSO exchange fails", async () => {
     useAuthStore.setState({
       exchangeCode: vi.fn().mockRejectedValue(new Error("SSO failed")),
