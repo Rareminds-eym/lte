@@ -13,11 +13,7 @@ export function createHandlers(dependencies: CatalogDependencies) {
 
   async function GET(request: HttpRequest): Promise<HttpResponse> {
     try {
-      const { user, error: authError } = await authenticateSSORequest(request, [
-        "admin",
-        "super_admin",
-        "platform_admin",
-      ]);
+      const { user, error: authError } = await authenticateSSORequest(request, ["catalog.read"]);
       if (authError || !user) {
         return (
           authError || HttpResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })

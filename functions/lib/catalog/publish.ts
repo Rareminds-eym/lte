@@ -27,10 +27,7 @@ export function createHandlers(dependencies: CatalogDependencies) {
     logger.info("Received LTE publish request");
 
     try {
-      const { user, error: authError } = await authenticateSSORequest(request, [
-        "super_admin",
-        "platform_admin",
-      ]);
+      const { user, error: authError } = await authenticateSSORequest(request, ["catalog.publish"]);
 
       if (authError || !user) {
         logger.warn("Authentication failure during publish attempt");
@@ -43,7 +40,7 @@ export function createHandlers(dependencies: CatalogDependencies) {
               inserted: 0,
               skipped: 0,
               completedAt: new Date().toISOString(),
-              error: "FORBIDDEN: Publish requires super_admin or platform_admin role.",
+              error: "FORBIDDEN: Publish requires the catalog.publish permission.",
             },
             { status: 403 },
           )

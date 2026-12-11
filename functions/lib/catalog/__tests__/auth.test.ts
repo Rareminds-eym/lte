@@ -32,12 +32,14 @@ async function token(
   membership_status = "active",
   audience = "sso-client",
   expires = 60,
+  permissions: string[] = ["catalog.read", "catalog.write"],
 ) {
   const now = Math.floor(Date.now() / 1000);
   return new SignJWT({
     email: "admin@example.com",
     org_id: "org",
     roles,
+    permissions,
     products: ["skillpassport"],
     membership_status,
     is_email_verified: true,
@@ -62,7 +64,7 @@ function context(request: Request): PagesContext {
 }
 describe("catalog admin authentication with real signed tokens", () => {
   it("uses the issued SSO audience and verified actor, without a learner product requirement", async () => {
-    const endpoint = adminEndpoint(["admin"], async (dependencies) =>
+    const endpoint = adminEndpoint(["catalog.read"], async (dependencies) =>
       Response.json({ userId: dependencies.user.userId }),
     );
     const result = await endpoint(
@@ -80,7 +82,7 @@ describe("catalog admin authentication with real signed tokens", () => {
   });
   it("rejects anonymous, expired, wrong-audience and inactive tokens", async () => {
     const handle = vi.fn(async () => new Response());
-    const endpoint = adminEndpoint(["admin"], handle);
+    const endpoint = adminEndpoint(["catalog.read"], handle);
     expect((await endpoint(context(new Request("https://lte.example.com/")))).status).toBe(401);
     for (const value of [
       await token(["admin"], "active", "sp-dash-2"),
@@ -113,7 +115,7 @@ describe("catalog admin authentication with real signed tokens", () => {
   });
   it("does not elevate a plain admin using a forged cookie on the publish endpoint", async () => {
     const handle = vi.fn(async () => new Response());
-    const endpoint = adminEndpoint(["super_admin", "platform_admin"], handle);
+    const endpoint = adminEndpoint(["catalog.publish"], handle);
     const result = await endpoint(
       context(
         new Request("https://lte.example.com/", {
@@ -128,7 +130,7 @@ describe("catalog admin authentication with real signed tokens", () => {
     expect(handle).not.toHaveBeenCalled();
   });
   it("bounds streaming bodies and returns a client error for malformed JSON", async () => {
-    const endpoint = adminEndpoint(["admin"], async (_dependencies, request) =>
+    const endpoint = adminEndpoint(["catalog.read"], async (_dependencies, request) =>
       Response.json(await request.json()),
     );
     const headers = {

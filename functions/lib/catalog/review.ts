@@ -38,11 +38,7 @@ export function createHandlers(dependencies: CatalogDependencies) {
 
     try {
       // Authenticate admin user
-      const { user, error: authError } = await authenticateSSORequest(request, [
-        "admin",
-        "super_admin",
-        "platform_admin",
-      ]);
+      const { user, error: authError } = await authenticateSSORequest(request, ["catalog.read"]);
 
       if (authError || !user) {
         logger.warn("Unauthorized review attempt");
@@ -51,7 +47,7 @@ export function createHandlers(dependencies: CatalogDependencies) {
         );
       }
 
-      logger.info("User authenticated for review", { userId: user.userId, role: user.role });
+      logger.info("User authenticated for review", { userId: user.userId, roles: user.roles });
 
       // Get uploadId from query parameters
       const { searchParams } = new URL(request.url);
@@ -90,7 +86,7 @@ export function createHandlers(dependencies: CatalogDependencies) {
       const hasAccess =
         !uploadRecord.created_by ||
         uploadRecord.created_by === user.userId ||
-        ["admin", "super_admin", "platform_admin"].includes(user.role);
+        (user.permissions ?? []).includes("catalog.read");
 
       if (!hasAccess) {
         logger.warn("Unauthorized access to upload", {
@@ -188,11 +184,7 @@ export function createHandlers(dependencies: CatalogDependencies) {
     logger.info("Processing LTE review save request");
 
     try {
-      const { user, error: authError } = await authenticateSSORequest(request, [
-        "admin",
-        "super_admin",
-        "platform_admin",
-      ]);
+      const { user, error: authError } = await authenticateSSORequest(request, ["catalog.write"]);
 
       if (authError || !user) {
         logger.warn("Unauthorized review save attempt");
@@ -236,7 +228,7 @@ export function createHandlers(dependencies: CatalogDependencies) {
       const hasAccess =
         !uploadRecord.created_by ||
         uploadRecord.created_by === user.userId ||
-        ["admin", "super_admin", "platform_admin"].includes(user.role);
+        (user.permissions ?? []).includes("catalog.read");
 
       if (!hasAccess) {
         return HttpResponse.json(
