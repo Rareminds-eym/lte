@@ -15,8 +15,7 @@ export function createHandlers(dependencies: CatalogDependencies) {
   async function POST(request: HttpRequest): Promise<HttpResponse> {
     try {
       const { user, error: authError } = await authenticateSSORequest(request, [
-        "super_admin",
-        "platform_admin",
+        "catalog.lifecycle",
       ]);
       if (authError || !user)
         return (

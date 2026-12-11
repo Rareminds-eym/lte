@@ -27,7 +27,7 @@ function catalogAuth(env: LteEnv) {
 }
 
 export function adminEndpoint(
-  roles: string[],
+  permissions: readonly string[],
   handle: (
     dependencies: CatalogDependencies,
     request: HttpRequest,
@@ -38,44 +38,49 @@ export function adminEndpoint(
     try {
       const auth = catalogAuth(context.env);
       return await auth.authenticate(
-        auth.requireActiveMembership(
-          auth.requireRole(roles, async (request, verified) => {
-            try {
-              let input = request;
-              if (!["GET", "HEAD"].includes(request.method)) {
-                const body = await boundedBody(request, 25 * 1024 * 1024);
-                if (body) JSON.parse(body);
-                input = new Request(request.url, {
-                  method: request.method,
-                  headers: request.headers,
-                  body,
-                });
-              }
-              const user = verified.user;
-              const dependencies = catalogDependencies(context.env, {
-                userId: user.sub,
-                id: user.sub,
-                roles: user.roles,
-                role: user.roles[0] || "",
+        auth.requireActiveMembership(async (request, verified) => {
+          // Permission gate (Phase F): the verified token's permissions[]
+          // claim must include at least one required permission. Handlers
+          // re-check via dependencies.authenticate with the same keys.
+          const held = (verified.user as { permissions?: readonly string[] }).permissions ?? [];
+          if (!permissions.some((permission) => held.includes(permission))) {
+            return Response.json(
+              { success: false, error: "Forbidden: insufficient permission" },
+              { status: 403 },
+            );
+          }
+          try {
+            let input = request;
+            if (!["GET", "HEAD"].includes(request.method)) {
+              const body = await boundedBody(request, 25 * 1024 * 1024);
+              if (body) JSON.parse(body);
+              input = new Request(request.url, {
+                method: request.method,
+                headers: request.headers,
+                body,
               });
-              const response = await handle(dependencies, catalogRequest(input), context);
-              response.headers.set("Cache-Control", "no-store");
-              return response;
-            } catch (error) {
-              if (error instanceof RangeError)
-                return Response.json(
-                  { success: false, error: "Request too large" },
-                  { status: 413 },
-                );
-              if (error instanceof SyntaxError)
-                return Response.json({ success: false, error: "Invalid JSON" }, { status: 400 });
-              return Response.json(
-                { success: false, error: "Catalog service unavailable" },
-                { status: 503 },
-              );
             }
-          }),
-        ),
+            const user = verified.user;
+            const dependencies = catalogDependencies(context.env, {
+              userId: user.sub,
+              id: user.sub,
+              roles: user.roles,
+              permissions: (user as { permissions?: readonly string[] }).permissions ?? [],
+            });
+            const response = await handle(dependencies, catalogRequest(input), context);
+            response.headers.set("Cache-Control", "no-store");
+            return response;
+          } catch (error) {
+            if (error instanceof RangeError)
+              return Response.json({ success: false, error: "Request too large" }, { status: 413 });
+            if (error instanceof SyntaxError)
+              return Response.json({ success: false, error: "Invalid JSON" }, { status: 400 });
+            return Response.json(
+              { success: false, error: "Catalog service unavailable" },
+              { status: 503 },
+            );
+          }
+        }),
       )(context.request);
     } catch (error) {
       if (error instanceof RangeError)

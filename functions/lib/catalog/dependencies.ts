@@ -7,8 +7,8 @@ import { R2StorageService } from "./ingestion/r2-storage";
 export interface CatalogActor {
   userId: string;
   id: string;
-  role: string;
   roles: readonly string[];
+  permissions?: readonly string[];
 }
 export interface CatalogDependencies {
   db: SupabaseClient;
@@ -18,7 +18,7 @@ export interface CatalogDependencies {
   publishOptions: { supabase: SupabaseClient; storage: R2StorageService };
   authenticate(
     request: Request,
-    roles: string[],
+    permissions: string[],
   ): Promise<{ user: CatalogActor | null; error: Response | null }>;
 }
 
@@ -31,8 +31,8 @@ export function catalogDependencies(env: LteEnv, user: CatalogActor): CatalogDep
     user,
     bucket,
     publishOptions: { supabase: db, storage: new R2StorageService(bucket) },
-    authenticate: async (_request, roles) =>
-      user.roles.some((role) => roles.includes(role))
+    authenticate: async (_request, permissions) =>
+      (user.permissions ?? []).some((permission) => permissions.includes(permission))
         ? { user, error: null }
         : {
             user: null,

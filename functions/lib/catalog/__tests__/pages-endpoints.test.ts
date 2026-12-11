@@ -3,17 +3,26 @@ import type { LteEnv, PagesContext } from "../../../shared/types";
 import { calculateHash } from "../ingestion/snapshot-serializer";
 import { actor, catalogFixture, id } from "./fixtures";
 
-const state = vi.hoisted(() => ({ db: null as unknown, roles: ["super_admin"] }));
+const state = vi.hoisted(() => ({
+  db: null as unknown,
+  roles: ["super_admin"],
+  permissions: ["catalog.read", "catalog.write", "catalog.lifecycle", "catalog.publish"],
+}));
 vi.mock("../../supabase", () => ({ createServiceSupabase: () => state.db }));
 // Authorization itself is exercised with real signed JWTs in auth.test.ts.
 vi.mock("@rareminds-eym/auth-core", () => ({
   createAuth: () => ({
-    authenticate: (handler: unknown) => handler,
+    authenticate: (handler: unknown) => (request: Request) =>
+      (handler as (req: Request, verified: unknown) => Promise<Response>)(request, {
+        user: { sub: actor.id, roles: state.roles, permissions: state.permissions },
+      }),
     requireActiveMembership: (handler: unknown) => handler,
     requireRole:
       (_roles: unknown, handler: (request: Request, verified: unknown) => Promise<Response>) =>
       (request: Request) =>
-        handler(request, { user: { sub: actor.id, roles: state.roles } }),
+        handler(request, {
+          user: { sub: actor.id, roles: state.roles, permissions: state.permissions },
+        }),
   }),
 }));
 const secret = "test-machine-secret-at-least-thirty-two-characters";

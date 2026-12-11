@@ -10,11 +10,7 @@ export function createHandlers(dependencies: CatalogDependencies) {
 
   async function POST(request: HttpRequest): Promise<HttpResponse> {
     try {
-      const { user, error: authError } = await authenticateSSORequest(request, [
-        "admin",
-        "super_admin",
-        "platform_admin",
-      ]);
+      const { user, error: authError } = await authenticateSSORequest(request, ["catalog.write"]);
       if (authError || !user)
         return (
           authError || HttpResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
@@ -91,11 +87,7 @@ export function createHandlers(dependencies: CatalogDependencies) {
 
   async function PUT(request: HttpRequest): Promise<HttpResponse> {
     try {
-      const { user, error: authError } = await authenticateSSORequest(request, [
-        "admin",
-        "super_admin",
-        "platform_admin",
-      ]);
+      const { user, error: authError } = await authenticateSSORequest(request, ["catalog.write"]);
       if (authError || !user)
         return (
           authError || HttpResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
@@ -162,11 +154,7 @@ export function createHandlers(dependencies: CatalogDependencies) {
 
   async function DELETE(request: HttpRequest): Promise<HttpResponse> {
     try {
-      const { user, error: authError } = await authenticateSSORequest(request, [
-        "admin",
-        "super_admin",
-        "platform_admin",
-      ]);
+      const { user, error: authError } = await authenticateSSORequest(request, ["catalog.write"]);
       if (authError || !user)
         return (
           authError || HttpResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
