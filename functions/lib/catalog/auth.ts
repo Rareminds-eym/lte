@@ -1,4 +1,5 @@
 import { createAuth } from "@rareminds-eym/auth-core";
+import { can, type PermissionContextLike } from "@rareminds-eym/entitlements";
 import type { LteEnv, PagesContext } from "../../shared/types";
 import { type CatalogDependencies, catalogDependencies } from "./dependencies";
 import { boundedBody, catalogRequest, type HttpRequest } from "./http";
@@ -42,8 +43,8 @@ export function adminEndpoint(
           // Permission gate (Phase F): the verified token's permissions[]
           // claim must include at least one required permission. Handlers
           // re-check via dependencies.authenticate with the same keys.
-          const held = (verified.user as { permissions?: readonly string[] }).permissions ?? [];
-          if (!permissions.some((permission) => held.includes(permission))) {
+          const holder = { user: verified.user } as PermissionContextLike;
+          if (!permissions.some((permission) => can(holder, permission))) {
             return Response.json(
               { success: false, error: "Forbidden: insufficient permission" },
               { status: 403 },

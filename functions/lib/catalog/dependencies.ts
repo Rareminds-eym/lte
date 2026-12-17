@@ -1,3 +1,4 @@
+import { can } from "@rareminds-eym/entitlements";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { LteEnv } from "../../shared/types";
 import { createServiceSupabase } from "../supabase";
@@ -32,7 +33,7 @@ export function catalogDependencies(env: LteEnv, user: CatalogActor): CatalogDep
     bucket,
     publishOptions: { supabase: db, storage: new R2StorageService(bucket) },
     authenticate: async (_request, permissions) =>
-      (user.permissions ?? []).some((permission) => permissions.includes(permission))
+      permissions.some((permission) => can({ user }, permission))
         ? { user, error: null }
         : {
             user: null,
