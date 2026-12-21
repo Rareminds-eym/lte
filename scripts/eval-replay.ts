@@ -10,7 +10,7 @@
  * Usage:
  *   npx esbuild scripts/eval-replay.ts --bundle --platform=node \
  *     --outfile=/tmp/eval-replay.js && \
- *   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... OPENROUTER_API_KEY=... \
+ *   SUPABASE_URL=... SUPABASE_SECRET_KEY=... OPENROUTER_API_KEY=... \
  *     node /tmp/eval-replay.js --submission-id <uuid> [--submission-id <uuid> ...]
  *
  * Text/URL answers are replayed from the database; file answers are excluded
@@ -142,7 +142,7 @@ async function main(): Promise<void> {
   const { submissionIds } = parseArgs(process.argv.slice(2));
   const supabase = createClient(
     requireEnv("SUPABASE_URL"),
-    requireEnv("SUPABASE_SERVICE_ROLE_KEY"),
+    requireEnv("SUPABASE_SECRET_KEY"),
   );
   const env = { OPENROUTER_API_KEY: requireEnv("OPENROUTER_API_KEY") };
 

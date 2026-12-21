@@ -129,7 +129,7 @@ bucket_name = "lte"
 #
 # Required:
 # - SUPABASE_URL
-# - SUPABASE_SERVICE_ROLE_KEY
+# - SUPABASE_SECRET_KEY
 
 # Catalog integration: LTE_INTERNAL_SECRET (same value as sp-dash; >=32 characters).
 # Existing sp-dash Worker consumes lte-asset-validation; Pages only produces jobs.

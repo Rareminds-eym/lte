@@ -12,7 +12,7 @@ it("bounds database fetches and propagates correlation without replacing auth he
     traceparent: `00-${"a".repeat(32)}-${"b".repeat(16)}-01`,
   };
   const client = createServiceSupabase(
-    { SUPABASE_URL: "https://example.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "test-only-key" },
+    { SUPABASE_URL: "https://example.supabase.co", SUPABASE_SECRET_KEY: "test-only-key" },
     correlation,
   );
   const { error } = await client.from("certificates").select("id");
