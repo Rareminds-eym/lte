@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@file-viewer/pptx": "2.2.4",
+    "@file-viewer/pptx": "3.4.2",
     "@rareminds-eym/auth-client": "2.3.0",
     "@rareminds-eym/auth-core": "3.2.0",
     "@rareminds-eym/entitlements": "1.1.0",
