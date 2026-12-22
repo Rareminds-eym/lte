@@ -70,7 +70,7 @@ export const env = {
     list: vi.fn().mockResolvedValue({ objects: [], truncated: false }),
   },
   SUPABASE_URL: "https://example.supabase.co",
-  SUPABASE_SERVICE_ROLE_KEY: "test-service-role-key",
+  SUPABASE_SECRET_KEY: "test-service-role-key",
   OPENROUTER_API_KEY: "test-openrouter-key",
   CF_ACCOUNT_ID: "a".repeat(32),
   BROWSER_RENDERING_API_TOKEN: "private-test-render-token",
