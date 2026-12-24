@@ -48,7 +48,8 @@ export interface LteEnv {
   SKILLPASSPORT_INTERNAL_URL: string;
   /** Shared server-only signing secret for gateway, certificate, catalogue and learning requests. */
   LTE_INTERNAL_SECRET: string;
-  OPENROUTER_API_KEY?: string;
+  AI_SERVICE?: import("../lib/ai-engine/worker").AiServiceBinding;
+  AI_SERVICE_SECRET?: string;
   BROWSER_RENDERING_API_TOKEN: string;
   CF_ACCOUNT_ID: string;
   CERTIFICATE_VERIFY_BASE_URL: string;

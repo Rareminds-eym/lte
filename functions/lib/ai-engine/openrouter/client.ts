@@ -1,5 +1,4 @@
 import { METRIC, metrics } from "@functions/lib/artifact-evaluator";
-import type { LteEnv } from "@functions/lib/types";
 import {
   DEFAULT_OPENROUTER_SITE_NAME,
   DEFAULT_OPENROUTER_SITE_URL,
@@ -8,7 +7,7 @@ import {
 import type { OpenRouterChatRequest, OpenRouterChatResponse } from "./types";
 
 export async function callOpenRouterAI(
-  env: Pick<LteEnv, "OPENROUTER_API_KEY">,
+  env: { OPENROUTER_API_KEY?: string },
   requestPayload: OpenRouterChatRequest,
 ): Promise<string> {
   const apiKey = env.OPENROUTER_API_KEY?.trim();

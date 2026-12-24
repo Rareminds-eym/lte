@@ -43,7 +43,8 @@ const mockEnv: LteEnv = {
   SUPABASE_SECRET_KEY: "service-role-key",
   SKILLPASSPORT_INTERNAL_URL: "https://skillpassport.example.com",
   LTE_INTERNAL_SECRET: "a-secret-that-is-at-least-32-characters-long",
-  OPENROUTER_API_KEY: "sk-or-test-key",
+  AI_SERVICE_SECRET: "test-worker-secret-at-least-32-characters",
+  AI_SERVICE: { intelligentCore: async () => new Response() },
 };
 
 function setupMockAuth(opts: { authenticateStatus?: number; user?: AuthUser }) {

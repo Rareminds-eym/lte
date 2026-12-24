@@ -49,7 +49,8 @@ const backendEnvSchema = z
     LTE_INTERNAL_SECRET: z
       .string()
       .min(32, "LTE_INTERNAL_SECRET must be at least 32 characters long"),
-    OPENROUTER_API_KEY: z.string().trim().min(1, "OPENROUTER_API_KEY must not be empty"),
+    AI_SERVICE_SECRET: z.string().min(32, "AI_SERVICE_SECRET must be at least 32 characters long"),
+    AI_SERVICE: bindingSchema<NonNullable<LteEnv["AI_SERVICE"]>>("AI_SERVICE", ["intelligentCore"]),
   })
   .passthrough();
 

@@ -31,6 +31,11 @@ binding = "SSO_SERVICE"
 service = "sso-api"
 entrypoint = "SsoWorker"
 
+[[services]]
+binding = "AI_SERVICE"
+service = "ai-api"
+entrypoint = "AiService"
+
 [[queues.producers]]
 queue = "lte-asset-validation"
 binding = "LTE_ASSET_VALIDATION_QUEUE"
@@ -133,3 +138,6 @@ bucket_name = "lte"
 
 # Catalog integration: LTE_INTERNAL_SECRET (same value as sp-dash; >=32 characters).
 # Existing sp-dash Worker consumes lte-asset-validation; Pages only produces jobs.
+
+# AI evaluation requires an environment-matched AI_SERVICE -> ai-api#AiService
+# Pages service binding and AI_SERVICE_SECRET matching that AI Worker.

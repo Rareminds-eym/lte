@@ -784,3 +784,15 @@ Rebuilds the graph automatically on every `git commit` (AST-only, free). Re-run 
 ### Certificates
 
 Learners receive immutable course-completion and role-readiness certificates. Use **Certificates** in the sidebar, or download/share from a completed course. Add a missing name in Settings to finalize a pending certificate. PDFs render on demand and public verification is hosted by SkillPassport. Backend configuration, internal pull API, migration order, revocation and erasure procedures are documented in [functions/README.md](functions/README.md#certificates).
+
+## AI evaluation through AI Worker
+
+Artifact evaluation uses the `AI_SERVICE` binding to `ai-api#AiService`. Set
+`AI_SERVICE_SECRET` in LTE and AI Worker to the same server-only value. The
+OpenRouter provider key belongs in AI Worker; LTE does not use it for evaluation.
+The worker retains `google/gemini-2.5-flash` and JSON output mode.
+
+For local development, run `npm run workers:ai` in a separate terminal alongside
+SSO and `npm run pages:dev`. If AI Worker is already running as part of the
+SkillPassport stack, reuse that process. See the [migration record](docs/ai-worker-evaluation-migration.md)
+for configuration, verification and deployment requirements.

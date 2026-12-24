@@ -5,8 +5,8 @@ SUPABASE_URL=http://127.0.0.1:54341
 SUPABASE_SECRET_KEY=sb_secret_your_key_here
 LTE_INTERNAL_SECRET=your_secret_here_min_32_chars
 
-# OpenRouter AI Engine Configuration
-OPENROUTER_API_KEY=sk-or-v1-your-openrouter-api-key-here
+# AI Worker: must match ai-worker/.dev.vars; provider keys live in ai-worker.
+AI_SERVICE_SECRET=replace-with-shared-ai-service-secret-min-32-characters
 
 # Browser Rendering – Edit, account scoped (only new secret)
 BROWSER_RENDERING_API_TOKEN=your_browser_rendering_token

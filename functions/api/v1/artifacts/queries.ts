@@ -361,7 +361,7 @@ export interface ArtifactSubmissionResult {
 
 export async function submitArtifactSubmission(
   source: QueryGatewaySource,
-  env: Pick<LteEnv, "STORAGE_BUCKET" | "R2_PUBLIC_DOMAIN" | "OPENROUTER_API_KEY">,
+  env: Pick<LteEnv, "STORAGE_BUCKET" | "R2_PUBLIC_DOMAIN" | "AI_SERVICE" | "AI_SERVICE_SECRET">,
   userId: string,
   input: CompleteSubmissionInput,
   filesByQuestionId: Map<string, File>,
@@ -670,7 +670,7 @@ async function cleanupUploadedObjects(
  */
 async function buildDuplicateSubmissionResponse(
   source: QueryGatewaySource,
-  env: Pick<LteEnv, "STORAGE_BUCKET" | "R2_PUBLIC_DOMAIN" | "OPENROUTER_API_KEY">,
+  env: Pick<LteEnv, "STORAGE_BUCKET" | "R2_PUBLIC_DOMAIN" | "AI_SERVICE" | "AI_SERVICE_SECRET">,
   userId: string,
   submission: ArtifactSubmissionRow,
 ): Promise<ArtifactSubmissionResult> {
@@ -781,7 +781,7 @@ async function fetchCurrentEvaluationFlow(
  */
 async function rerunEvaluationForDuplicateSubmission(
   source: QueryGatewaySource,
-  env: Pick<LteEnv, "STORAGE_BUCKET" | "R2_PUBLIC_DOMAIN" | "OPENROUTER_API_KEY">,
+  env: Pick<LteEnv, "STORAGE_BUCKET" | "R2_PUBLIC_DOMAIN" | "AI_SERVICE" | "AI_SERVICE_SECRET">,
   userId: string,
   submission: ArtifactSubmissionRow,
 ): Promise<EvaluationFlowRow | null> {

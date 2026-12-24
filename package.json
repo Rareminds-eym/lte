@@ -5,6 +5,7 @@
   "type": "module",
   "dependencies": {
     "@file-viewer/pptx": "2.2.4",
+    "@rareminds-eym/ai-protocol": "file:../skill-echosystem-packages/ai-protocol",
     "@rareminds-eym/auth-client": "2.3.0",
     "@rareminds-eym/auth-core": "3.2.0",
     "@rareminds-eym/entitlements": "1.1.0",
@@ -74,7 +75,8 @@
     "ci": "npm run lint:files && npm run lint:console && npm run lint:lengths && npm run lint:biome && npm run lint:secrets && npm run lint && npm run typecheck && vitest run",
     "workers:dev": "npm run workers:sso",
     "workers:sso": "npm --prefix ../sso-worker run dev",
-    "pages:dev": "wrangler pages dev dist --compatibility-date=2026-06-08 --port=8789 --service SSO_SERVICE=sso-api#SsoWorker",
+    "workers:ai": "npm --prefix ../ai-worker run dev",
+    "pages:dev": "wrangler pages dev dist --compatibility-date=2026-06-08 --port=8789 --service SSO_SERVICE=sso-api#SsoWorker --service AI_SERVICE=ai-api#AiService",
     "pages:build": "npm run build",
     "certificates:test:local": "node scripts/certificates/run-local.mjs",
     "certificates:styles": "node scripts/certificates/templateStyles.mjs",

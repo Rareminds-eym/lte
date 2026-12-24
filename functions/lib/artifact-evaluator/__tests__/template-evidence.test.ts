@@ -3,11 +3,12 @@ import { evaluateArtifactSubmission } from "../artifact-evaluator";
 import { type ParsedRubricRow, validateRubricEvidence } from "../response-schema";
 import type { ArtifactEvaluationInput } from "../types";
 
-const { callOpenRouterAI } = vi.hoisted(() => ({ callOpenRouterAI: vi.fn() }));
+const { callArtifactEvaluationWorker } = vi.hoisted(() => ({ callArtifactEvaluationWorker: vi.fn() }));
 
-vi.mock("@functions/lib/ai-engine/openrouter", () => ({
-  callOpenRouterAI,
-  DEFAULT_OPENROUTER_MODEL: "google/gemini-2.5-flash",
+vi.mock("@functions/lib/ai-engine/worker", () => ({
+  callArtifactEvaluationWorker,
+  AiWorkerAccessError: class extends Error {},
+  ARTIFACT_EVALUATION_MODEL: "google/gemini-2.5-flash",
   OPENROUTER_API_URL: "https://openrouter.ai/api/v1/chat/completions",
   DEFAULT_OPENROUTER_SITE_NAME: "LTE",
   DEFAULT_OPENROUTER_SITE_URL: "https://lte.rareminds.in",
@@ -52,7 +53,7 @@ Row 6: Exact response excerpt=Log excerpt sustained 14k records/day vs 10k capac
 Row 7: Workflow Owner=Shift supervisor escalated batch frequency to 10 minutes`;
 
   beforeEach(() => {
-    callOpenRouterAI.mockReset();
+    callArtifactEvaluationWorker.mockReset();
   });
 
   describe("validateRubricEvidence with templateContent", () => {
@@ -136,7 +137,7 @@ Row 7: Workflow Owner=Shift supervisor escalated batch frequency to 10 minutes`;
 
   describe("evaluateArtifactSubmission with template & hierarchy context", () => {
     it("forces revise_and_resubmit when model awards credit based on template content", async () => {
-      vi.mocked(callOpenRouterAI).mockResolvedValue(
+      vi.mocked(callArtifactEvaluationWorker).mockResolvedValue(
         JSON.stringify({
           overallScore: 100,
           confidence: 90,
@@ -191,7 +192,7 @@ Row 7: Workflow Owner=Shift supervisor escalated batch frequency to 10 minutes`;
       );
 
       const result = await evaluateArtifactSubmission(
-        { OPENROUTER_API_KEY: "sk-test" },
+        { AI_SERVICE_SECRET: "test-worker-secret-at-least-32-characters", AI_SERVICE: { intelligentCore: async () => new Response() } },
         {
           ...baseInput,
           answers: [
@@ -212,7 +213,7 @@ Row 7: Workflow Owner=Shift supervisor escalated batch frequency to 10 minutes`;
     });
 
     it("serializes evaluationContext and templateContext into prompt payload", async () => {
-      vi.mocked(callOpenRouterAI).mockResolvedValue(
+      vi.mocked(callArtifactEvaluationWorker).mockResolvedValue(
         JSON.stringify({
           overallScore: 100,
           confidence: 90,
@@ -250,7 +251,7 @@ Row 7: Workflow Owner=Shift supervisor escalated batch frequency to 10 minutes`;
       };
 
       const result = await evaluateArtifactSubmission(
-        { OPENROUTER_API_KEY: "sk-test" },
+        { AI_SERVICE_SECRET: "test-worker-secret-at-least-32-characters", AI_SERVICE: { intelligentCore: async () => new Response() } },
         {
           ...baseInput,
           evaluationContext,
@@ -268,7 +269,7 @@ Row 7: Workflow Owner=Shift supervisor escalated batch frequency to 10 minutes`;
       expect(result.decision).toBe("pass");
       expect(result.overallScore).toBe(100);
 
-      const payload = vi.mocked(callOpenRouterAI).mock.calls[0]?.[1];
+      const payload = vi.mocked(callArtifactEvaluationWorker).mock.calls[0]?.[1];
       const userMessage = payload?.messages[1].content as string;
 
       expect(userMessage).toContain("ITS-CAP-037");
@@ -281,7 +282,7 @@ Row 7: Workflow Owner=Shift supervisor escalated batch frequency to 10 minutes`;
     });
 
     it("evaluates gracefully without evaluationContext or templateContent", async () => {
-      vi.mocked(callOpenRouterAI).mockResolvedValue(
+      vi.mocked(callArtifactEvaluationWorker).mockResolvedValue(
         JSON.stringify({
           overallScore: 100,
           confidence: 90,
@@ -302,7 +303,7 @@ Row 7: Workflow Owner=Shift supervisor escalated batch frequency to 10 minutes`;
       );
 
       const result = await evaluateArtifactSubmission(
-        { OPENROUTER_API_KEY: "sk-test" },
+        { AI_SERVICE_SECRET: "test-worker-secret-at-least-32-characters", AI_SERVICE: { intelligentCore: async () => new Response() } },
         {
           ...baseInput,
           answers: [

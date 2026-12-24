@@ -8,11 +8,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { evaluateArtifactSubmission } from "../../artifact-evaluator";
 import { goldStandardFixtures } from "./gold-standard";
 
-const { callOpenRouterAI } = vi.hoisted(() => ({ callOpenRouterAI: vi.fn() }));
+const { callArtifactEvaluationWorker } = vi.hoisted(() => ({ callArtifactEvaluationWorker: vi.fn() }));
 
-vi.mock("@functions/lib/ai-engine/openrouter", () => ({
-  callOpenRouterAI,
-  DEFAULT_OPENROUTER_MODEL: "google/gemini-2.5-flash",
+vi.mock("@functions/lib/ai-engine/worker", () => ({
+  callArtifactEvaluationWorker,
+  AiWorkerAccessError: class extends Error {},
+  ARTIFACT_EVALUATION_MODEL: "google/gemini-2.5-flash",
   OPENROUTER_API_URL: "https://openrouter.ai/api/v1/chat/completions",
   DEFAULT_OPENROUTER_SITE_NAME: "LTE",
   DEFAULT_OPENROUTER_SITE_URL: "https://lte.rareminds.in",
@@ -20,15 +21,15 @@ vi.mock("@functions/lib/ai-engine/openrouter", () => ({
 
 describe("gold standard evaluation regression", () => {
   beforeEach(() => {
-    callOpenRouterAI.mockReset();
+    callArtifactEvaluationWorker.mockReset();
   });
 
   for (const fixture of goldStandardFixtures) {
     it(fixture.name, async () => {
-      vi.mocked(callOpenRouterAI).mockResolvedValue(fixture.modelRawResponse);
+      vi.mocked(callArtifactEvaluationWorker).mockResolvedValue(fixture.modelRawResponse);
 
       const evaluated = await evaluateArtifactSubmission(
-        { OPENROUTER_API_KEY: "test-key" } as never,
+        { AI_SERVICE_SECRET: "test-worker-secret-at-least-32-characters", AI_SERVICE: { intelligentCore: async () => new Response() } } as never,
         fixture.input,
       );
 

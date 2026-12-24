@@ -19,10 +19,17 @@ const validEnv = {
   SUPABASE_SECRET_KEY: "service-role-key",
   SKILLPASSPORT_INTERNAL_URL: "https://skillpassport.example.com",
   LTE_INTERNAL_SECRET: "a-secret-that-is-at-least-32-characters-long",
-  OPENROUTER_API_KEY: "sk-or-test-key",
+  AI_SERVICE_SECRET: "test-worker-secret-at-least-32-characters",
+  AI_SERVICE: { intelligentCore: async () => new Response() },
 };
 
 describe("validateBackendEnv", () => {
+  it("requires the AI service binding and a strong server signing secret instead of a provider key", () => {
+    const { AI_SERVICE: _binding, ...withoutBinding } = validEnv;
+    expect(() => validateBackendEnv(withoutBinding)).toThrow(/AI_SERVICE/);
+    expect(() => validateBackendEnv({ ...validEnv, AI_SERVICE_SECRET: "short" })).toThrow(/AI_SERVICE_SECRET/);
+    expect(() => validateBackendEnv({ ...validEnv, AI_SERVICE: {} })).toThrow(/AI_SERVICE/);
+  });
   it("returns the env when valid", () => {
     expect(validateBackendEnv(validEnv)).toEqual(validEnv);
   });
