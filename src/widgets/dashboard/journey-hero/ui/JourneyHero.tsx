@@ -104,18 +104,18 @@ export const JourneyHero: React.FC<JourneyHeroProps> = ({ data, state }) => {
 
       <div className="relative z-10 min-h-0 flex-auto flex flex-col max-w-[640px] min-w-0">
         {/* Top Header */}
-        <header className="mb-6 shrink-0">
+        <header className="mb-5 shrink-0">
           <div className="text-[10px] font-bold uppercase tracking-wider text-content-on-dark-muted mb-2">
             {UI_TEXT.continueYourJourney}
           </div>
-          <div className="flex min-w-0 flex-wrap items-center gap-4">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
             <h1
               title={data.title}
               className="min-w-0 line-clamp-2 text-2xl lg:text-3xl font-extrabold tracking-tight text-content-inverse break-words"
             >
               {data.title}
             </h1>
-            <span className="px-3 py-1 text-xs font-semibold bg-surface-hero-elevated text-content-on-dark rounded-full">
+            <span className="shrink-0 whitespace-nowrap px-3 py-1 text-xs font-semibold bg-surface-hero-elevated text-content-on-dark rounded-full">
               {data.moduleInfo}
             </span>
           </div>
@@ -127,53 +127,31 @@ export const JourneyHero: React.FC<JourneyHeroProps> = ({ data, state }) => {
           tabIndex={0}
           className="min-h-0 flex-auto overflow-x-hidden overflow-y-auto"
         >
-          <div className="space-y-6">
+          <div className="flex min-h-full flex-col gap-5">
             {/* Specs Grid */}
-            <div className="grid grid-cols-1 gap-4 pt-2 lg:grid-cols-3 lg:gap-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
               {[
-                {
-                  label: UI_TEXT.capability,
-                  value: data.capability,
-                  clampClass: "line-clamp-2",
-                  icon: (
-                    <BrainIcon size={14} className="text-content-on-dark-muted shrink-0 mt-1" />
-                  ),
-                },
-                {
-                  label: UI_TEXT.output,
-                  value: data.output,
-                  clampClass: "line-clamp-2",
-                  icon: (
-                    <DocumentIcon size={14} className="text-content-on-dark-muted shrink-0 mt-1" />
-                  ),
-                },
-                {
-                  label: UI_TEXT.whyItMatters,
-                  value: data.whyItMatters,
-                  clampClass: "line-clamp-3",
-                  icon: (
-                    <LightbulbIcon size={14} className="text-content-on-dark-muted shrink-0 mt-1" />
-                  ),
-                },
-              ].map((item) => (
-                <div key={item.label} className="flex min-w-0 items-start gap-2.5">
-                  {item.icon}
-                  <div className="min-w-0">
-                    <div className="text-[10px] text-content-on-dark-muted font-medium">
-                      {item.label}
-                    </div>
-                    <div
-                      className={`text-sm font-semibold text-content-inverse mt-0.5 leading-snug break-words ${item.clampClass ?? ""}`}
-                    >
-                      {item.value}
-                    </div>
+                { label: UI_TEXT.capability, value: data.capability, Icon: BrainIcon },
+                { label: UI_TEXT.output, value: data.output, Icon: DocumentIcon },
+                { label: UI_TEXT.whyItMatters, value: data.whyItMatters, Icon: LightbulbIcon },
+              ].map(({ label, value, Icon }) => (
+                <div key={label} className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-[10px] font-medium text-content-on-dark-muted">
+                    <Icon size={12} className="shrink-0" />
+                    <span className="truncate">{label}</span>
+                  </div>
+                  <div
+                    title={value}
+                    className="mt-1 line-clamp-2 break-words text-sm font-semibold leading-snug text-content-inverse"
+                  >
+                    {value}
                   </div>
                 </div>
               ))}
             </div>
 
             {/* Progress Section */}
-            <div className="space-y-3 pt-6">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between text-xs font-semibold text-content-on-dark">
                 <span>{UI_TEXT.journeyProgress}</span>
                 <span className="text-base font-extrabold text-content-inverse">
@@ -195,7 +173,7 @@ export const JourneyHero: React.FC<JourneyHeroProps> = ({ data, state }) => {
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] text-content-on-dark-muted pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] text-content-on-dark-muted">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   <span className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-success-500 inline-block" />
@@ -226,7 +204,7 @@ export const JourneyHero: React.FC<JourneyHeroProps> = ({ data, state }) => {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3 pt-4">
+            <div className="mt-auto flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 disabled={!continueUrl}
