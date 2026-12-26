@@ -141,7 +141,7 @@ export const VideoContentViewer: React.FC<ResourceRendererProps> = ({ item }) =>
         <button
           type="button"
           aria-label={hasEnded ? "Replay video" : "Play video"}
-          className="absolute left-1/2 top-1/2 inline-flex h-[76px] w-[76px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-brand-600 pl-1 text-white shadow-lg transition hover:scale-105 hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+          className="absolute left-1/2 top-1/2 inline-flex h-[76px] w-[76px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-brand-600 pl-1 text-white shadow-lg transition hover:scale-105 hover:bg-brand-solid-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
           onClick={togglePlay}
         >
           <PlayIcon size={32} />

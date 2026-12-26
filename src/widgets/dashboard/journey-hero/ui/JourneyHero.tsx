@@ -36,7 +36,7 @@ export const JourneyHero: React.FC<JourneyHeroProps> = ({ data, state }) => {
     return (
       <section
         aria-label={UI_TEXT.journeyProgressLabel}
-        className={`relative bg-surface-hero [&_button:focus-visible]:outline-content-inverse [&_a:focus-visible]:outline-content-inverse [&_[tabindex]:focus-visible]:outline-content-inverse text-content-inverse rounded-2xl p-6 lg:p-8 overflow-hidden shadow-lg flex flex-col ${DASHBOARD_CARD_HEIGHTS.journey}`}
+        className={`relative bg-surface-hero [&_button:focus-visible]:outline-content-inverse [&_a:focus-visible]:outline-content-inverse [&_[tabindex]:focus-visible]:outline-content-inverse text-content-inverse rounded-2xl p-6 lg:p-8 overflow-hidden shadow-lg ring-1 ring-hero-ring flex flex-col ${DASHBOARD_CARD_HEIGHTS.journey}`}
       >
         <div className="absolute right-0 top-1/2 -translate-y-1/2 w-[340px] h-[340px] opacity-20 pointer-events-none translate-x-0">
           <Image
@@ -72,7 +72,7 @@ export const JourneyHero: React.FC<JourneyHeroProps> = ({ data, state }) => {
               <button
                 type="button"
                 onClick={() => navigate(ROUTES.MY_COURSES)}
-                className="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-content-inverse font-semibold text-sm rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
+                className="px-6 py-2.5 bg-brand-600 hover:bg-brand-solid-700 text-content-inverse font-semibold text-sm rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
               >
                 {state === "completed"
                   ? UI_TEXT.chooseNextCapability
@@ -89,7 +89,7 @@ export const JourneyHero: React.FC<JourneyHeroProps> = ({ data, state }) => {
   return (
     <section
       aria-label={UI_TEXT.journeyProgressLabel}
-      className={`relative bg-surface-hero [&_button:focus-visible]:outline-content-inverse [&_a:focus-visible]:outline-content-inverse [&_[tabindex]:focus-visible]:outline-content-inverse text-content-inverse rounded-2xl p-6 lg:p-8 overflow-hidden shadow-lg flex flex-col ${DASHBOARD_CARD_HEIGHTS.journey}`}
+      className={`relative bg-surface-hero [&_button:focus-visible]:outline-content-inverse [&_a:focus-visible]:outline-content-inverse [&_[tabindex]:focus-visible]:outline-content-inverse text-content-inverse rounded-2xl p-6 lg:p-8 overflow-hidden shadow-lg ring-1 ring-hero-ring flex flex-col ${DASHBOARD_CARD_HEIGHTS.journey}`}
     >
       {/* Background Graphic: 3D Orb Mesh using shared Image component */}
       <div className="absolute right-0 top-1/2 -translate-y-1/2 w-[340px] h-[340px] opacity-20 pointer-events-none translate-x-0">
@@ -209,7 +209,7 @@ export const JourneyHero: React.FC<JourneyHeroProps> = ({ data, state }) => {
                 type="button"
                 disabled={!continueUrl}
                 onClick={() => continueUrl && navigate(continueUrl)}
-                className="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-content-inverse font-semibold text-sm rounded-lg transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-2.5 bg-brand-600 hover:bg-brand-solid-700 text-content-inverse font-semibold text-sm rounded-lg transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span>{UI_TEXT.continueChallenge}</span>
                 <ArrowRightIcon size={16} />

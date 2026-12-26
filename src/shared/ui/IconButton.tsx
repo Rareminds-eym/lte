@@ -28,7 +28,7 @@ export const IconButton: React.FC<IconButtonProps> = ({
     outline:
       "border border-line-default bg-surface-primary hover:bg-surface-muted text-content-secondary shadow-2xs active:scale-95",
     "solid-blue":
-      "bg-brand-600 hover:bg-brand-700 text-white border-none shadow-xs active:scale-95",
+      "bg-brand-600 hover:bg-brand-solid-700 text-white border-none shadow-xs active:scale-95",
   }[variant];
 
   return (
@@ -41,7 +41,7 @@ export const IconButton: React.FC<IconButtonProps> = ({
         {icon}
       </button>
       {badgeCount !== undefined && badgeCount > 0 && (
-        <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center border-2 border-white pointer-events-none z-10">
+        <span className="absolute -top-1 -right-1 bg-danger-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center border-2 border-surface-primary pointer-events-none z-10">
           {badgeCount}
         </span>
       )}

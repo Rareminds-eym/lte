@@ -15,7 +15,7 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="relative grid min-h-screen place-items-center bg-[#f8fafc] overflow-hidden p-6">
+    <div className="relative grid min-h-screen place-items-center bg-surface-subtle overflow-hidden p-6">
       {/* Background Canvas */}
       <DesignCanvas
         animate
@@ -26,7 +26,7 @@ export const LoginPage = () => {
       {/* Wrapper to center everything vertically */}
       <div className="relative z-10 flex flex-col items-center max-w-[420px] w-full">
         {/* Card Content */}
-        <div className="bg-white px-8 py-10 rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100/80 text-center w-full">
+        <div className="bg-surface-primary px-8 py-10 rounded-3xl shadow-xl border border-line-subtle text-center w-full">
           {/* Bulb Logo Header */}
           <div className="flex justify-center mb-6">
             <img
@@ -36,10 +36,10 @@ export const LoginPage = () => {
             />
           </div>
 
-          <h2 className="text-2xl font-bold mb-3 text-slate-900">
-            Sign In to <span className="text-blue-600">LTE</span>
+          <h2 className="text-2xl font-bold mb-3 text-content-primary">
+            Sign In to <span className="text-brand-600">LTE</span>
           </h2>
-          <p className="text-slate-500 text-sm mb-7 leading-relaxed">
+          <p className="text-content-secondary text-sm mb-7 leading-relaxed">
             Please sign in with your SkillPassport account to access LTE.
           </p>
           <Button variant="primary" size="md" onClick={handleLogin}>
@@ -48,18 +48,18 @@ export const LoginPage = () => {
         </div>
 
         {/* Footer Links */}
-        <div className="mt-8 text-xs text-slate-400 flex items-center gap-1.5 justify-center">
+        <div className="mt-8 text-xs text-content-muted flex items-center gap-1.5 justify-center">
           <span>&copy; 2026 SkillPassport</span>
-          <span className="text-slate-300">&middot;</span>
-          <a href="/privacy" className="hover:text-slate-600 transition-colors">
+          <span className="text-line-strong">&middot;</span>
+          <a href="/privacy" className="hover:text-content-body transition-colors">
             Privacy
           </a>
-          <span className="text-slate-300">&middot;</span>
-          <a href="/terms" className="hover:text-slate-600 transition-colors">
+          <span className="text-line-strong">&middot;</span>
+          <a href="/terms" className="hover:text-content-body transition-colors">
             Terms
           </a>
-          <span className="text-slate-300">&middot;</span>
-          <a href="/help" className="hover:text-slate-600 transition-colors">
+          <span className="text-line-strong">&middot;</span>
+          <a href="/help" className="hover:text-content-body transition-colors">
             Help
           </a>
         </div>

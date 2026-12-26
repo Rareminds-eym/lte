@@ -185,12 +185,14 @@ export const LevelModuleList: React.FC<LevelModuleListProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-2 px-1">
         <div className="flex items-center gap-3">
           {/* Purple Book Icon Container */}
-          <div className="w-10 h-10 rounded-xl bg-purple-100/70 text-purple-600 flex items-center justify-center font-bold shrink-0">
-            <BookOpenIcon className="w-5 h-5 text-purple-600" />
+          <div className="w-10 h-10 rounded-xl bg-accent-purple-100/70 text-accent-purple-600 flex items-center justify-center font-bold shrink-0">
+            <BookOpenIcon className="w-5 h-5 text-accent-purple-600" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-slate-900 tracking-tight">Course Modules</h3>
-            <p className="text-xs text-slate-400 font-medium mt-0.5">
+            <h3 className="text-xl font-bold text-content-primary tracking-tight">
+              Course Modules
+            </h3>
+            <p className="text-xs text-content-muted font-medium mt-0.5">
               {displayModules.length} modules · 6E Problem-Based Learning Framework
             </p>
           </div>
@@ -249,7 +251,7 @@ export const LevelModuleList: React.FC<LevelModuleListProps> = ({
                         ? "bg-brand-600 text-white ring-4 ring-brand-100"
                         : isActive
                           ? "bg-brand-500 text-white ring-4 ring-brand-200"
-                          : "bg-slate-200 text-slate-500 border border-slate-300"
+                          : "bg-surface-emphasis text-content-secondary border border-line-strong"
                     }`}
                   >
                     {isCompleted ? (
@@ -263,7 +265,7 @@ export const LevelModuleList: React.FC<LevelModuleListProps> = ({
 
                   {/* Vertical Connector Line */}
                   <div
-                    className={`w-0.5 flex-1 my-1 ${isCompleted ? "bg-brand-500" : "bg-slate-200"}`}
+                    className={`w-0.5 flex-1 my-1 ${isCompleted ? "bg-brand-500" : "bg-surface-emphasis"}`}
                   />
                 </div>
 
@@ -274,25 +276,25 @@ export const LevelModuleList: React.FC<LevelModuleListProps> = ({
                       isActive
                         ? "bg-white border-brand-500 shadow-md ring-1 ring-brand-500/20"
                         : isCompleted
-                          ? "bg-white border-emerald-300 shadow-xs"
-                          : "bg-white border-slate-200 opacity-90"
+                          ? "bg-white border-success-300 shadow-xs"
+                          : "bg-white border-line-default opacity-90"
                     }`}
                   >
                     {/* Card Header Bar */}
-                    <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50 rounded-t-2xl">
+                    <div className="p-4 sm:p-5 border-b border-line-subtle flex flex-wrap items-center justify-between gap-3 bg-surface-subtle/50 rounded-t-2xl">
                       <div className="flex items-center gap-2.5">
                         <span
                           className={`px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wide ${
                             isActive
                               ? "bg-brand-50 text-brand-700 border border-brand-200"
                               : isCompleted
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                : "bg-slate-200 text-slate-600"
+                                ? "bg-success-50 text-success-700 border border-success-200"
+                                : "bg-surface-emphasis text-content-default"
                           }`}
                         >
                           MODULE - {item.moduleNumber}
                         </span>
-                        <span className="text-xs text-slate-500 flex items-center gap-1 font-medium">
+                        <span className="text-xs text-content-secondary flex items-center gap-1 font-medium">
                           <ClockIcon size={14} />
                           {item.duration}
                         </span>
@@ -301,15 +303,15 @@ export const LevelModuleList: React.FC<LevelModuleListProps> = ({
                       {/* Progress Bar (If active or completed) */}
                       {item.progressPercentage !== undefined && (
                         <div className="flex items-center gap-3 w-full sm:w-48">
-                          <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                          <div className="flex-1 h-2 bg-surface-muted rounded-full overflow-hidden">
                             <div
                               className={`h-full rounded-full ${
-                                isCompleted ? "bg-emerald-500" : "bg-brand-600"
+                                isCompleted ? "bg-success-500" : "bg-brand-600"
                               }`}
                               style={{ width: `${item.progressPercentage}%` }}
                             />
                           </div>
-                          <span className="text-xs font-semibold text-slate-600">
+                          <span className="text-xs font-semibold text-content-default">
                             {item.progressPercentage}%
                           </span>
                         </div>
@@ -318,34 +320,38 @@ export const LevelModuleList: React.FC<LevelModuleListProps> = ({
 
                     {/* Card Title & Description */}
                     <div className="p-5 sm:p-6 space-y-3 bg-white">
-                      <h4 className="text-lg sm:text-xl font-bold text-slate-900">{item.title}</h4>
-                      <p className="text-sm text-slate-600 leading-relaxed">{item.description}</p>
+                      <h4 className="text-lg sm:text-xl font-bold text-content-primary">
+                        {item.title}
+                      </h4>
+                      <p className="text-sm text-content-default leading-relaxed">
+                        {item.description}
+                      </p>
 
                       {/* Detailed 6E Learning Grid matching reference image */}
                       {item.details && (
-                        <div className="pt-5 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 border-t border-slate-100 mt-4">
+                        <div className="pt-5 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 border-t border-line-subtle mt-4">
                           {/* Problem */}
                           <div className="space-y-2">
-                            <h5 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                              <div className="w-5.5 h-5.5 rounded-md bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
-                                <DocumentIcon className="w-3.5 h-3.5 text-slate-500" />
+                            <h5 className="text-xs font-bold text-content-primary uppercase tracking-wider flex items-center gap-2">
+                              <div className="w-5.5 h-5.5 rounded-md bg-surface-muted flex items-center justify-center text-content-secondary shrink-0">
+                                <DocumentIcon className="w-3.5 h-3.5 text-content-secondary" />
                               </div>
                               <span>Problem</span>
                             </h5>
-                            <p className="text-xs text-slate-600 leading-relaxed font-normal pl-7.5">
+                            <p className="text-xs text-content-default leading-relaxed font-normal pl-7.5">
                               {item.details.problem}
                             </p>
                           </div>
 
                           {/* Prerequisites */}
                           <div className="space-y-2">
-                            <h5 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                              <div className="w-5.5 h-5.5 rounded-md bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
-                                <GraduationCapIcon className="w-3.5 h-3.5 text-slate-500" />
+                            <h5 className="text-xs font-bold text-content-primary uppercase tracking-wider flex items-center gap-2">
+                              <div className="w-5.5 h-5.5 rounded-md bg-surface-muted flex items-center justify-center text-content-secondary shrink-0">
+                                <GraduationCapIcon className="w-3.5 h-3.5 text-content-secondary" />
                               </div>
                               <span>Prerequisites</span>
                             </h5>
-                            <ul className="space-y-2 text-xs text-slate-600 font-normal pl-7.5">
+                            <ul className="space-y-2 text-xs text-content-default font-normal pl-7.5">
                               {(item.details.prerequisites ?? []).map((pt: string, i: number) => (
                                 <li key={i} className="leading-snug">
                                   {pt}
@@ -356,13 +362,13 @@ export const LevelModuleList: React.FC<LevelModuleListProps> = ({
 
                           {/* Common Confusion */}
                           <div className="space-y-2">
-                            <h5 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                              <div className="w-5.5 h-5.5 rounded-md bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
-                                <LightbulbIcon className="w-3.5 h-3.5 text-slate-500" />
+                            <h5 className="text-xs font-bold text-content-primary uppercase tracking-wider flex items-center gap-2">
+                              <div className="w-5.5 h-5.5 rounded-md bg-surface-muted flex items-center justify-center text-content-secondary shrink-0">
+                                <LightbulbIcon className="w-3.5 h-3.5 text-content-secondary" />
                               </div>
                               <span>Common Confusion</span>
                             </h5>
-                            <ul className="space-y-2 text-xs text-slate-600 font-normal pl-7.5">
+                            <ul className="space-y-2 text-xs text-content-default font-normal pl-7.5">
                               {(item.details.commonConfusion ?? []).map((pt: string, i: number) => (
                                 <li key={i} className="leading-snug">
                                   {pt}
@@ -373,26 +379,26 @@ export const LevelModuleList: React.FC<LevelModuleListProps> = ({
 
                           {/* Industry Challenge */}
                           <div className="space-y-2">
-                            <h5 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                              <div className="w-5.5 h-5.5 rounded-md bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
-                                <TrendingArrowIcon className="w-3.5 h-3.5 text-slate-500" />
+                            <h5 className="text-xs font-bold text-content-primary uppercase tracking-wider flex items-center gap-2">
+                              <div className="w-5.5 h-5.5 rounded-md bg-surface-muted flex items-center justify-center text-content-secondary shrink-0">
+                                <TrendingArrowIcon className="w-3.5 h-3.5 text-content-secondary" />
                               </div>
                               <span>Industry Challenge</span>
                             </h5>
-                            <p className="text-xs text-slate-600 leading-relaxed font-normal pl-7.5">
+                            <p className="text-xs text-content-default leading-relaxed font-normal pl-7.5">
                               {item.details.industryChallenge}
                             </p>
                           </div>
 
                           {/* What You'll Learn */}
                           <div className="space-y-2">
-                            <h5 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                              <div className="w-5.5 h-5.5 rounded-md bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
-                                <BookOpenIcon className="w-3.5 h-3.5 text-slate-500" />
+                            <h5 className="text-xs font-bold text-content-primary uppercase tracking-wider flex items-center gap-2">
+                              <div className="w-5.5 h-5.5 rounded-md bg-surface-muted flex items-center justify-center text-content-secondary shrink-0">
+                                <BookOpenIcon className="w-3.5 h-3.5 text-content-secondary" />
                               </div>
                               <span>What You'll Learn</span>
                             </h5>
-                            <ul className="space-y-2 text-xs text-slate-600 font-normal pl-7.5">
+                            <ul className="space-y-2 text-xs text-content-default font-normal pl-7.5">
                               {(item.details.whatYoullLearn ?? []).map((pt: string, i: number) => (
                                 <li key={i} className="leading-snug">
                                   {pt}
@@ -403,13 +409,13 @@ export const LevelModuleList: React.FC<LevelModuleListProps> = ({
 
                           {/* When To Apply */}
                           <div className="space-y-2">
-                            <h5 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                              <div className="w-5.5 h-5.5 rounded-md bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
-                                <TargetIcon className="w-3.5 h-3.5 text-slate-500" />
+                            <h5 className="text-xs font-bold text-content-primary uppercase tracking-wider flex items-center gap-2">
+                              <div className="w-5.5 h-5.5 rounded-md bg-surface-muted flex items-center justify-center text-content-secondary shrink-0">
+                                <TargetIcon className="w-3.5 h-3.5 text-content-secondary" />
                               </div>
                               <span>When To Apply</span>
                             </h5>
-                            <p className="text-xs text-slate-600 leading-relaxed font-normal pl-7.5">
+                            <p className="text-xs text-content-default leading-relaxed font-normal pl-7.5">
                               {item.details.whenToApply}
                             </p>
                           </div>
@@ -511,7 +517,7 @@ export const LevelModuleList: React.FC<LevelModuleListProps> = ({
                                 );
                               }
                             }}
-                            className="bg-brand-600 hover:bg-brand-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-xs gap-2 cursor-pointer"
+                            className="bg-brand-600 hover:bg-brand-solid-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-xs gap-2 cursor-pointer"
                           >
                             <span>
                               {item.progressPercentage === 100
@@ -539,7 +545,7 @@ export const LevelModuleList: React.FC<LevelModuleListProps> = ({
                                 );
                               }
                             }}
-                            className="bg-success-600 hover:bg-success-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-xs gap-2 cursor-pointer"
+                            className="bg-success-600 hover:bg-success-solid-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-xs gap-2 cursor-pointer"
                           >
                             <span>Review Module</span>
                             <CheckIcon className="w-4 h-4 stroke-[2.5]" />
@@ -562,13 +568,15 @@ export const LevelModuleList: React.FC<LevelModuleListProps> = ({
           <div className="flex flex-col items-center shrink-0 z-10">
             <div
               className={`w-10 h-10 rounded-2xl flex items-center justify-center shadow-md ${
-                isCourseCompleted ? "bg-brand-600 text-white" : "bg-slate-200 text-slate-500"
+                isCourseCompleted
+                  ? "bg-brand-600 text-white"
+                  : "bg-surface-emphasis text-content-secondary"
               }`}
             >
               {isCourseCompleted ? (
                 <CertificateIcon className="w-5 h-5 text-white" />
               ) : (
-                <LockIcon className="w-5 h-5 text-slate-500" />
+                <LockIcon className="w-5 h-5 text-content-secondary" />
               )}
             </div>
           </div>
@@ -600,7 +608,7 @@ export const LevelModuleList: React.FC<LevelModuleListProps> = ({
             </div>
 
             {!isCourseCompleted && (
-              <div className="h-11 w-11 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
+              <div className="h-11 w-11 rounded-2xl bg-surface-muted text-content-secondary flex items-center justify-center shrink-0">
                 <LockIcon className="w-5 h-5" />
               </div>
             )}

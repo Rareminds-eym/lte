@@ -56,7 +56,7 @@ export const CourseLevelCard: React.FC<CourseLevelCardProps> = ({
         data-testid={`level-card-${levelNumber}`}
         className={`flex flex-col justify-between rounded-3xl p-6 transition-all bg-surface-primary border shadow-2xs hover:shadow-md ${
           isCompleted
-            ? "border-emerald-200/80"
+            ? "border-success-200/80"
             : isUnlocked
               ? "border-2 border-brand-500 shadow-md ring-1 ring-brand-100"
               : "border-line-default bg-surface-primary/70 opacity-80"
@@ -77,7 +77,7 @@ export const CourseLevelCard: React.FC<CourseLevelCardProps> = ({
             </div>
 
             {isCompleted && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200/60 shrink-0">
+              <span className="inline-flex items-center gap-1 rounded-full bg-success-50 px-3 py-1 text-xs font-semibold text-success-700 border border-success-200/60 shrink-0">
                 ✓ Completed
               </span>
             )}
@@ -164,7 +164,7 @@ export const CourseLevelCard: React.FC<CourseLevelCardProps> = ({
               variant="primary"
               size="sm"
               onClick={onAction}
-              className="w-full rounded-xl bg-brand-600 text-white hover:bg-brand-700 font-semibold text-xs py-2.5 inline-flex items-center justify-center gap-1 shadow-xs"
+              className="w-full rounded-xl bg-brand-600 text-white hover:bg-brand-solid-700 font-semibold text-xs py-2.5 inline-flex items-center justify-center gap-1 shadow-xs"
             >
               {actionText}
               <ArrowRightIcon size={14} />
@@ -320,7 +320,7 @@ export const CourseLevelCard: React.FC<CourseLevelCardProps> = ({
                 variant="primary"
                 size="sm"
                 onClick={onAction}
-                className="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs rounded-xl px-4 py-2 shadow-xs inline-flex items-center gap-1.5"
+                className="bg-brand-600 hover:bg-brand-solid-700 text-white font-semibold text-xs rounded-xl px-4 py-2 shadow-xs inline-flex items-center gap-1.5"
               >
                 {actionText}
                 <ArrowRightIcon size={14} />

@@ -374,8 +374,10 @@ export function DesignCanvas({
         height / 2,
         Math.max(width, height),
       );
-      bgGlow.addColorStop(0, "#ffffff");
-      bgGlow.addColorStop(1, "#f0f4f9"); // Light blue-grey tint matching screenshot
+      // Read theme tokens each frame so the backdrop follows light/dark mode.
+      const theme = getComputedStyle(document.documentElement);
+      bgGlow.addColorStop(0, theme.getPropertyValue("--color-surface-primary"));
+      bgGlow.addColorStop(1, theme.getPropertyValue("--color-surface-subtle"));
       context.fillStyle = bgGlow;
       context.fillRect(0, 0, width, height);
 
@@ -579,7 +581,7 @@ export function DesignCanvas({
         display: "block",
         width: "100%",
         aspectRatio: `${WIDTH} / ${HEIGHT}`,
-        background: "#ffffff",
+        background: "var(--color-surface-primary)",
         ...style,
       }}
     />

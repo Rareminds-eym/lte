@@ -120,7 +120,7 @@ export const Header: React.FC<HeaderProps> = ({
           className="hidden lg:flex flex-1 justify-center max-w-xl mx-auto"
         >
           <form onSubmit={handleSearchSubmit} className="w-full">
-            <div className="relative flex items-center w-full bg-white/80 rounded-full px-4 py-2 border border-line-default shadow-2xs focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-500/20 focus-within:border-brand-600 transition-all">
+            <div className="relative flex items-center w-full bg-surface-primary/80 rounded-full px-4 py-2 border border-line-default shadow-2xs focus-within:bg-surface-primary focus-within:ring-2 focus-within:ring-brand-500/20 focus-within:border-brand-600 transition-all">
               <div className="pointer-events-none text-content-secondary mr-2 shrink-0">
                 <SearchIcon size={16} />
               </div>
@@ -154,7 +154,7 @@ export const Header: React.FC<HeaderProps> = ({
           className="relative flex items-center gap-1.5 sm:gap-2 md:gap-3 shrink-0 min-w-0"
         >
           <ThemeToggle />
-          <div ref={notificationTriggerRef}>
+          <div ref={notificationTriggerRef} className="sm:relative">
             <IconButton
               aria-label={UI_TEXT.notifications}
               variant="soft-blue"
@@ -169,12 +169,13 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               icon={<BellIcon size={18} className="text-content-secondary" />}
             />
+            {/* sm+: anchor under the bell; mobile keeps the actions-row anchor so the panel stays on screen. */}
+            {notificationsOpen && (
+              <SectionBoundary label={UI_TEXT.notifications}>
+                <NotificationPanel id={notificationId} onClose={closeNotifications} />
+              </SectionBoundary>
+            )}
           </div>
-          {notificationsOpen && (
-            <SectionBoundary label={UI_TEXT.notifications}>
-              <NotificationPanel id={notificationId} onClose={closeNotifications} />
-            </SectionBoundary>
-          )}
           <UserProfileBadge
             name={displayName}
             status={userStatus}
@@ -204,7 +205,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Row 2 on Mobile: Full-Width Search Input */}
       <search aria-label={UI_TEXT.searchLearningContent} className="flex lg:hidden w-full pt-0.5">
         <form onSubmit={handleSearchSubmit} className="w-full">
-          <div className="relative flex items-center w-full bg-surface-secondary rounded-full px-3.5 py-2 border border-line-default focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-500/20 focus-within:border-brand-600 transition-all shadow-2xs">
+          <div className="relative flex items-center w-full bg-surface-secondary rounded-full px-3.5 py-2 border border-line-default focus-within:bg-surface-primary focus-within:ring-2 focus-within:ring-brand-500/20 focus-within:border-brand-600 transition-all shadow-2xs">
             <div className="pointer-events-none text-content-secondary mr-2 shrink-0">
               <SearchIcon size={16} />
             </div>

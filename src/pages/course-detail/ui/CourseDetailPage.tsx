@@ -162,7 +162,7 @@ export const CourseDetailPage: React.FC = () => {
   }
 
   return (
-    <main className="min-h-screen bg-surface-secondary pb-16" data-testid="course-detail-page">
+    <main className="min-h-screen bg-surface-page pb-16" data-testid="course-detail-page">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <ErrorBoundary FallbackComponent={ErrorFallback}>
           <LearningPathInitializer capabilityCode={resolvedCode} />

@@ -177,9 +177,9 @@ export const LevelHeader: React.FC<LevelHeaderProps> = ({
             <button
               type="button"
               onClick={handleReport}
-              className="w-full px-3 py-2 text-xs text-rose-600 hover:bg-rose-50 rounded-lg flex items-center gap-2.5 font-medium transition-colors cursor-pointer text-left"
+              className="w-full px-3 py-2 text-xs text-danger-600 hover:bg-danger-50 rounded-lg flex items-center gap-2.5 font-medium transition-colors cursor-pointer text-left"
             >
-              <FlagIcon size={14} className="text-rose-500" />
+              <FlagIcon size={14} className="text-danger-500" />
               <span>Report Content Issue</span>
             </button>
           </div>

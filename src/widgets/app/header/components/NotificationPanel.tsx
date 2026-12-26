@@ -40,7 +40,7 @@ export function NotificationPanel({ id, onClose }: NotificationPanelProps) {
       }}
       className="absolute right-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] max-h-[min(32rem,70dvh)] overflow-y-auto rounded-2xl border border-line-default bg-surface-primary shadow-lg select-text"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-line-subtle px-4 py-3">
+      <div className="flex items-center justify-between gap-3 border-b border-line-subtle py-2 pl-4 pr-2">
         <h2 className="text-sm font-bold text-content-primary">{UI_TEXT.notifications}</h2>
         <button
           type="button"

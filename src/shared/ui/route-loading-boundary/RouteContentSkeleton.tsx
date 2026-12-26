@@ -21,7 +21,7 @@ export const RouteContentSkeleton: React.FC = () => (
       {Array.from({ length: 3 }).map((_, i) => (
         <div
           key={i}
-          className="border border-gray-200 rounded-2xl p-5 space-y-4 bg-white shadow-sm"
+          className="border border-line-default rounded-2xl p-5 space-y-4 bg-white shadow-sm"
         >
           <Skeleton className="h-6 w-1/3 rounded" />
           <Skeleton className="h-24 w-full rounded-xl" />

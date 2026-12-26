@@ -8,7 +8,7 @@ import { Skeleton, SkeletonGroup } from "@/shared/ui";
  * Ownership: entities/course — it is a structural placeholder for a CourseCard.
  */
 export const CourseCardSkeleton: React.FC = () => (
-  <SkeletonGroup className="h-full border border-gray-200 overflow-hidden rounded-2xl bg-white shadow-sm">
+  <SkeletonGroup className="h-full border border-line-default overflow-hidden rounded-2xl bg-white shadow-sm">
     {/* Thumbnail */}
     <Skeleton className="h-40 w-full rounded-none" aria-label="Course thumbnail" />
 

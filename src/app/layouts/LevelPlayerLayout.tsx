@@ -21,7 +21,7 @@ export const LevelPlayerLayout: React.FC = () => {
 
   if (loading || !initialized) {
     return (
-      <div className="flex h-screen bg-surface-secondary">
+      <div className="flex h-screen bg-surface-page">
         <aside className="hidden lg:block w-64 bg-white border-r border-line-subtle p-3.5 shrink-0">
           <div className="h-14 w-full bg-surface-muted rounded-lg animate-pulse mb-6" />
           <div className="space-y-2">
@@ -46,7 +46,7 @@ export const LevelPlayerLayout: React.FC = () => {
   ) {
     const skillpassportUrl = getSkillpassportUrl();
     return (
-      <main className="grid place-items-center min-h-screen bg-surface-secondary p-8">
+      <main className="grid place-items-center min-h-screen bg-surface-page p-8">
         <section className="max-w-md w-full text-center bg-white px-8 py-10 rounded-2xl shadow-lg">
           <h2 className="text-2xl font-bold mb-3 text-content-primary">LTE Access Required</h2>
           <p className="text-content-secondary text-sm leading-relaxed mb-7">
@@ -54,7 +54,7 @@ export const LevelPlayerLayout: React.FC = () => {
           </p>
           <a
             href={skillpassportUrl}
-            className="inline-block bg-brand-600 text-white font-semibold text-sm px-6 py-3 rounded-lg hover:bg-brand-700 transition-colors no-underline"
+            className="inline-block bg-brand-600 text-white font-semibold text-sm px-6 py-3 rounded-lg hover:bg-brand-solid-700 transition-colors no-underline"
           >
             Manage Subscription on SkillPassport
           </a>
@@ -92,7 +92,7 @@ export const LevelPlayerLayout: React.FC = () => {
   };
 
   return (
-    <div className="flex h-screen bg-surface-secondary overflow-hidden relative">
+    <div className="flex h-screen bg-surface-page overflow-hidden relative">
       {/* Desktop Navigation Drawer */}
       <NavigationDrawer
         activeNavId="my-courses"

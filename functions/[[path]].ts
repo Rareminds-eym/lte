@@ -7,7 +7,7 @@ const ASSET_PATH_PATTERN = /\.[a-z0-9]{2,5}$/i;
 
 // Memoize the gateway per SSO_SERVICE binding reference so per-instance state
 // (e.g. JWKS caches in auth-core) survives across requests instead of being
-// rebuilt — and re-fetched — on every call.
+// rebuilt â€” and re-fetched â€” on every call.
 let cachedGateway: ReturnType<typeof createSsoGateway> | null = null;
 let cachedBinding: unknown = null;
 
