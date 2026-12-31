@@ -679,7 +679,7 @@ export const LevelContentPage: React.FC = () => {
       <Button
         type="button"
         size="sm"
-        className="!rounded-full h-8 sm:h-9 px-5 sm:px-6 bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white text-xs font-semibold gap-1.5 shadow-none transition-all flex items-center"
+        className="!rounded-full h-8 sm:h-9 px-5 sm:px-6 bg-brand-600 hover:bg-brand-solid-700 active:bg-brand-solid-800 text-white text-xs font-semibold gap-1.5 shadow-none transition-all flex items-center"
         onClick={handlePrimaryNext}
         disabled={isUpdateStagePending || isPrimaryNextBlockedByFinalArtifact}
       >

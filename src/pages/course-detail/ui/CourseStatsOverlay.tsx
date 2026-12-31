@@ -18,7 +18,7 @@ export const CourseStatsOverlay: React.FC<CourseStatsOverlayProps> = ({
   targetLevel,
 }) => {
   return (
-    <div className="relative z-20 mx-3 sm:mx-6 md:mx-8 -mt-6 sm:-mt-8 rounded-2xl border border-border-default bg-surface-primary p-5 sm:p-6 shadow-xl shadow-slate-200/40">
+    <div className="relative z-20 mx-3 sm:mx-6 md:mx-8 -mt-6 sm:-mt-8 rounded-2xl border border-border-default bg-surface-primary p-5 sm:p-6 shadow-xl shadow-content-primary/5">
       <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-8">
         {/* Total Duration */}
         <div className="flex items-center gap-3.5">

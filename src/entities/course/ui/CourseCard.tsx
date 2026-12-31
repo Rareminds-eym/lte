@@ -52,7 +52,7 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, variant = "grid"
       className={cn(
         "rounded-full shrink-0 font-medium text-xs px-3.5 py-1.5",
         course.status === "not_started" &&
-          "bg-brand-600 hover:bg-brand-700 text-white border-transparent",
+          "bg-brand-600 hover:bg-brand-solid-700 text-white border-transparent",
         course.status === "in_progress" &&
           "border border-brand-600 text-brand-600 hover:bg-brand-50 bg-surface-primary",
         course.status === "completed" &&

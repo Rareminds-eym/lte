@@ -24,12 +24,12 @@ export const XpRewardModal: React.FC<XpRewardModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fade-in">
-      <div className="relative w-full max-w-sm overflow-hidden rounded-3xl border border-slate-100 bg-white pt-5 pb-4 px-5 text-center shadow-2xl transition-all duration-300 transform scale-100 flex flex-col items-center">
+      <div className="relative w-full max-w-sm overflow-hidden rounded-3xl border border-line-subtle bg-surface-primary pt-5 pb-4 px-5 text-center shadow-2xl transition-all duration-300 transform scale-100 flex flex-col items-center">
         {/* Close button in top-right */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1.5 rounded-full hover:bg-slate-50"
+          className="absolute top-4 right-4 text-content-muted hover:text-content-body transition-colors cursor-pointer p-1.5 rounded-full hover:bg-surface-muted"
           aria-label="Close dialog"
         >
           <CloseIcon size={16} />
@@ -74,7 +74,7 @@ export const XpRewardModal: React.FC<XpRewardModalProps> = ({
         </div>
 
         {/* Title */}
-        <h3 className="text-2xl font-black tracking-tight text-slate-800 font-sans mb-1">
+        <h3 className="text-2xl font-black tracking-tight text-content-heading font-sans mb-1">
           {stageName === "course_completed_on_time" && xpAmount === 0 ? (
             <span className="text-emerald-500">Level Completed!</span>
           ) : (
@@ -89,7 +89,7 @@ export const XpRewardModal: React.FC<XpRewardModalProps> = ({
 
         {/* Star & Line Detail */}
         <div className="flex items-center justify-between gap-3 w-full my-2.5 px-6">
-          <div className="h-px bg-slate-200/80 flex-1"></div>
+          <div className="h-px bg-line-default flex-1"></div>
           <span
             className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest ${
               isEngagement ? "text-indigo-600" : "text-emerald-600"
@@ -97,7 +97,7 @@ export const XpRewardModal: React.FC<XpRewardModalProps> = ({
           >
             {isEngagement ? "★ ENGAGEMENT XP ★" : "★ READINESS XP ★"}
           </span>
-          <div className="h-px bg-slate-200/80 flex-1"></div>
+          <div className="h-px bg-line-default flex-1"></div>
         </div>
 
         {/* Subtitle / Description */}
@@ -253,38 +253,42 @@ export const XpRewardModal: React.FC<XpRewardModalProps> = ({
         {/* Total XP Summary Card */}
         <div
           className={`w-full border rounded-2xl py-3 px-4 flex items-center justify-between gap-4 mb-4 text-left ${
-            isEngagement ? "bg-indigo-50/30 border-indigo-100" : "bg-[#f4fbf8] border-[#e6f4ee]"
+            isEngagement
+              ? "bg-indigo-500/5 border-indigo-500/20"
+              : "bg-success-500/5 border-success-500/20"
           }`}
         >
           <div className="flex items-center gap-3">
             <div
               className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-                isEngagement ? "bg-indigo-100/50 text-indigo-600" : "bg-[#e3f6ed] text-emerald-600"
+                isEngagement
+                  ? "bg-indigo-500/10 text-indigo-500"
+                  : "bg-success-500/10 text-success-600"
               }`}
             >
               <TrendUpIcon size={20} />
             </div>
             <div>
-              <div className="text-xs font-extrabold text-slate-800">Keep Going!</div>
-              <div className="text-[11px] font-medium text-slate-500 leading-normal">
+              <div className="text-xs font-extrabold text-content-heading">Keep Going!</div>
+              <div className="text-[11px] font-medium text-content-secondary leading-normal">
                 You're building real skills and getting closer to your goals.
               </div>
             </div>
           </div>
 
-          <div className="w-px h-10 bg-slate-200 shrink-0"></div>
+          <div className="w-px h-10 bg-line-default shrink-0"></div>
 
           <div className="text-right shrink-0">
-            <div className="text-[9px] font-black text-slate-400 tracking-wider uppercase">
+            <div className="text-[9px] font-black text-content-muted tracking-wider uppercase">
               TOTAL XP
             </div>
-            <div className="text-xl font-black text-slate-800 leading-none mt-1">
+            <div className="text-xl font-black text-content-heading leading-none mt-1">
               <span
                 className={`${isEngagement ? "text-indigo-600" : "text-emerald-600"} font-extrabold`}
               >
                 {totalXp}
               </span>{" "}
-              <span className="text-[11px] font-bold text-slate-500 uppercase">XP</span>
+              <span className="text-[11px] font-bold text-content-secondary uppercase">XP</span>
             </div>
           </div>
         </div>

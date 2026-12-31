@@ -111,7 +111,7 @@ export const CareerPaths: React.FC<CareerPathsProps> = ({ data }) => {
                   aria-pressed="true"
                   aria-label={UI_TEXT.activeTrack(selectedTrack.title)}
                   onClick={() => handleTrackClick(selectedTrack.id, selectedTrack.title)}
-                  className={`w-1/2 aspect-square shrink-0 bg-brand-600 text-white flex flex-col items-center justify-center cursor-pointer hover:bg-brand-700 transition-colors z-10 disabled:cursor-wait ${hexClip}`}
+                  className={`w-1/2 aspect-square shrink-0 bg-brand-600 text-white flex flex-col items-center justify-center cursor-pointer hover:bg-brand-solid-700 transition-colors z-10 disabled:cursor-wait ${hexClip}`}
                 >
                   <div className="mb-1 flex items-center justify-center text-white">
                     <TrophyIcon size={18} />
@@ -297,7 +297,7 @@ export const CareerPaths: React.FC<CareerPathsProps> = ({ data }) => {
               <button
                 type="button"
                 onClick={() => navigate(ROUTES.MY_COURSES)}
-                className="w-full sm:w-auto px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-content-inverse text-xs sm:text-sm font-bold rounded-xl transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto px-6 py-2.5 bg-brand-600 hover:bg-brand-solid-700 text-content-inverse text-xs sm:text-sm font-bold rounded-xl transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>{UI_TEXT.curriculumAnalysis}</span>
                 <ArrowRightIcon size={16} />

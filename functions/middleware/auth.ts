@@ -6,7 +6,7 @@ import { requestCorrelation } from "./requestContext";
 
 // Memoize the Auth instance per SSO_SERVICE binding reference so per-instance
 // caches inside auth-core (e.g. JWKS) survive across requests instead of being
-// rebuilt — and re-fetched — on every call. resetAuthInstance() clears the
+// rebuilt â€” and re-fetched â€” on every call. resetAuthInstance() clears the
 // cache for tests.
 let cachedAuth: ReturnType<typeof createAuth> | null = null;
 let cachedBinding: unknown = null;

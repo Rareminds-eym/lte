@@ -3,7 +3,7 @@ import { Skeleton, SkeletonGroup } from "@/shared/ui";
 
 export const CourseDetailSkeleton: React.FC = () => {
   return (
-    <div className="min-h-screen bg-surface-secondary pb-16" data-testid="course-detail-skeleton">
+    <div className="min-h-screen bg-surface-page pb-16" data-testid="course-detail-skeleton">
       <SkeletonGroup aria-label="Loading course details" className="space-y-6">
         {/* Hero Banner Skeleton */}
         <div className="rounded-3xl bg-surface-hero p-6 sm:p-8 md:p-10 space-y-4">

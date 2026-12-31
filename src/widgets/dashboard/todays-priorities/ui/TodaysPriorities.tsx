@@ -67,11 +67,17 @@ export const TodaysPriorities: React.FC<TodaysPrioritiesProps> = ({ data }) => {
                 <div
                   className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconStyles}`}
                 >
-                  {item.id === "pri-1" && <ApiLatencyAnalysisIcon size={26} />}
+                  {item.id === "pri-1" && (
+                    <ApiLatencyAnalysisIcon size={26} className="text-content-heading" />
+                  )}
                   {item.id !== "pri-1" && item.type === "green" && <DocumentIcon size={20} />}
-                  {item.id === "pri-2" && <VisualHierarchyIcon size={26} />}
+                  {item.id === "pri-2" && (
+                    <VisualHierarchyIcon size={26} className="text-content-heading" />
+                  )}
                   {item.id !== "pri-2" && item.type === "purple" && <BookOpenIcon size={20} />}
-                  {item.id === "pri-3" && <KnowledgeCheckIcon size={26} />}
+                  {item.id === "pri-3" && (
+                    <KnowledgeCheckIcon size={26} className="text-content-heading" />
+                  )}
                   {item.id !== "pri-3" && item.type === "amber" && <ClipboardCheckIcon size={20} />}
                 </div>
                 <div className="min-w-0 flex-1 pt-0.5">
