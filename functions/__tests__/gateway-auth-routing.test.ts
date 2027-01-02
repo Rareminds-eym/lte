@@ -10,7 +10,7 @@ vi.mock("@rareminds-eym/sso-gateway", () => ({
   createSsoGateway: (...args: unknown[]) => createSsoGatewayMock(...args),
 }));
 
-// [[path]].ts memoizes the gateway at module level — reset modules per test so
+// [[path]].ts memoizes the gateway at module level â€” reset modules per test so
 // cache state never leaks between cases.
 async function importRouter() {
   vi.resetModules();

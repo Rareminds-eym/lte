@@ -4,11 +4,11 @@ import type { LteEnv } from "./types";
 
 const envSchema = z.object({
   SUPABASE_URL: z.string().url(),
-  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+  SUPABASE_SECRET_KEY: z.string().min(1),
 });
 
 export function createServiceSupabase(
-  env: Partial<Pick<LteEnv, "SUPABASE_URL" | "SUPABASE_SERVICE_ROLE_KEY">>,
+  env: Partial<Pick<LteEnv, "SUPABASE_URL" | "SUPABASE_SECRET_KEY">>,
   correlation?: { requestId: string; traceparent: string },
 ): SupabaseClient {
   const parsed = envSchema.safeParse(env);
@@ -17,7 +17,7 @@ export function createServiceSupabase(
     throw new Error(`Missing or invalid environment variables: ${missing}`);
   }
 
-  return createClient(parsed.data.SUPABASE_URL, parsed.data.SUPABASE_SERVICE_ROLE_KEY, {
+  return createClient(parsed.data.SUPABASE_URL, parsed.data.SUPABASE_SECRET_KEY, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,

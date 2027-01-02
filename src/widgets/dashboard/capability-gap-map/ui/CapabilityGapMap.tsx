@@ -12,7 +12,7 @@ export interface CapabilityGapMapProps {
 export const CapabilityGapMap: React.FC<CapabilityGapMapProps> = ({ data }) => {
   const [detail, setDetail] = useState<"map" | "levels" | null>(null);
   const LEVEL_BADGES: Record<GapLevel, string> = {
-    Developing: "bg-level-developing-bg text-warning-700",
+    Developing: "bg-level-developing-bg text-level-developing-text",
     "Working Knowledge": "bg-level-working-bg text-level-working-text",
     Foundation: "bg-level-foundation-bg text-level-foundation-text",
     Proficient: "bg-level-proficient-bg text-level-proficient-text",

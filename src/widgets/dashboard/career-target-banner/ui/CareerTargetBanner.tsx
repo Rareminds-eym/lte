@@ -21,7 +21,7 @@ export const CareerTargetBanner: React.FC<CareerTargetBannerProps> = ({ data }) 
   return (
     <section
       aria-label={UI_TEXT.careerTarget}
-      className={`bg-surface-primary rounded-2xl border border-line-default p-6 sm:px-8 sm:py-6 shadow-xs overflow-hidden flex flex-col ${DASHBOARD_CARD_HEIGHTS.careerTarget}`}
+      className={`bg-surface-primary rounded-2xl border border-line-default p-6 sm:px-8 sm:py-6 shadow-xs inset-shadow-2xs inset-shadow-card-highlight overflow-hidden flex flex-col ${DASHBOARD_CARD_HEIGHTS.careerTarget}`}
     >
       <header className="mb-3 shrink-0 space-y-0.5">
         <div className="text-[12px] font-medium text-content-secondary flex items-center gap-1.5">
@@ -136,7 +136,7 @@ export const CareerTargetBanner: React.FC<CareerTargetBannerProps> = ({ data }) 
           <div className="flex flex-wrap items-center justify-around sm:justify-end gap-6 sm:gap-10 shrink-0">
             <div className="flex flex-col items-center text-center">
               <div className="w-11 h-11 rounded-full bg-accent-lime-100/70 border border-accent-lime-200/80 flex items-center justify-center shrink-0 mb-1.5 shadow-2xs">
-                <XpStatIcon size={28} />
+                <XpStatIcon size={28} className="text-content-heading" />
               </div>
               <div className="text-[11px] font-medium text-content-secondary">{UI_TEXT.xp}</div>
               <div className="text-xl font-black text-content-primary leading-tight my-0.5">

@@ -238,7 +238,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               aria-disabled="true"
               title={UI_TEXT.askAiMentorComingSoon}
               onClick={handleMentorClick}
-              className="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm py-2.5 px-4 rounded-xl shadow-xs border-none justify-center mt-1 cursor-not-allowed!"
+              className="w-full bg-brand-600 hover:bg-brand-solid-700 text-white font-semibold text-sm py-2.5 px-4 rounded-xl shadow-xs border-none justify-center mt-1 cursor-not-allowed!"
               icon={<SparklesIcon size={16} />}
             >
               {UI_TEXT.askAiMentor}

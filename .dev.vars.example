@@ -2,7 +2,7 @@
 # Copy this file to .dev.vars for local development in Wrangler
 
 SUPABASE_URL=http://127.0.0.1:54341
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key_here
+SUPABASE_SECRET_KEY=sb_secret_your_key_here
 LTE_INTERNAL_SECRET=your_secret_here_min_32_chars
 
 # OpenRouter AI Engine Configuration

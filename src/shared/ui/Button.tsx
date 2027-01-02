@@ -20,7 +20,7 @@ export const Button: React.FC<ButtonProps> = ({
     "inline-flex items-center justify-center font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer";
 
   const variants = {
-    primary: "bg-brand-600 hover:bg-brand-700 text-white rounded-lg shadow-xs",
+    primary: "bg-brand-600 hover:bg-brand-solid-700 text-white rounded-lg shadow-xs",
     secondary: "bg-brand-50 hover:bg-brand-100 text-brand-600 rounded-lg",
     outline: "border border-line-default hover:bg-surface-muted text-content-primary rounded-lg",
     ghost: "text-content-secondary hover:bg-surface-muted rounded-lg",

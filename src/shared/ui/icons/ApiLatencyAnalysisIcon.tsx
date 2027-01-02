@@ -6,6 +6,7 @@ export const ApiLatencyAnalysisIcon: React.FC<IconProps> = ({ size = 24, classNa
     xmlns="http://www.w3.org/2000/svg"
     width={size}
     height={size}
+    fill="currentColor"
     viewBox="0 0 512 512"
     className={className}
     aria-hidden="true"

@@ -74,18 +74,18 @@ export const LevelModulesPage: React.FC = () => {
   if (error || !levelData) {
     return (
       <div className="flex h-full min-h-[60vh] w-full items-center justify-center p-4">
-        <div className="bg-white p-6 md:p-8 rounded-2xl shadow-xs border border-slate-200 text-center max-w-md w-full">
-          <h3 className="text-base md:text-lg font-bold text-slate-900 mb-2">
+        <div className="bg-white p-6 md:p-8 rounded-2xl shadow-xs border border-line-default text-center max-w-md w-full">
+          <h3 className="text-base md:text-lg font-bold text-content-primary mb-2">
             Course Content Not Available
           </h3>
-          <p className="text-xs text-slate-500 mb-6 leading-relaxed">
+          <p className="text-xs text-content-secondary mb-6 leading-relaxed">
             This course content is not available right now. Please go back to your courses and try
             again.
           </p>
           <button
             type="button"
             onClick={handleBackToCourses}
-            className="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
+            className="px-5 py-2.5 bg-brand-600 hover:bg-brand-solid-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
           >
             Back to Courses
           </button>

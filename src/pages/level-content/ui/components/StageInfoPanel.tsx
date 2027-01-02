@@ -125,7 +125,7 @@ export const StageInfoPanel: React.FC<StageInfoPanelProps> = ({
     <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-surface-primary px-3.5 pb-3.5 text-content-body">
       {/* Level problem card */}
       <div className="sticky top-0 z-20 -mx-3.5 bg-surface-primary px-3.5 pb-4 pt-3.5 shadow-[0_6px_12px_-10px_rgba(15,23,42,0.14)]">
-        <div className="rounded-2xl border border-brand-700 bg-brand-800 p-4 text-white shadow-md">
+        <div className="rounded-2xl border border-brand-solid-700 bg-brand-solid-800 p-4 text-white shadow-md">
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/15">
               <BookIcon size={15} className="h-4 w-4 text-white" />
@@ -139,7 +139,7 @@ export const StageInfoPanel: React.FC<StageInfoPanelProps> = ({
               size="sm"
               aria-label="Copy main problem statement"
               title="Copy main problem statement"
-              className="h-9 w-9 shrink-0 rounded-lg border-0 bg-transparent p-0 !text-brand-200 shadow-none hover:bg-white/10 hover:!text-white flex items-center justify-center"
+              className="h-9 w-9 shrink-0 rounded-lg border-0 bg-transparent p-0 !text-content-on-dark-brand shadow-none hover:bg-white/10 hover:!text-white flex items-center justify-center"
               onClick={() => {
                 void navigator.clipboard
                   .writeText(level.levelProblemStatement.description)
@@ -166,7 +166,7 @@ export const StageInfoPanel: React.FC<StageInfoPanelProps> = ({
             type="button"
             variant="ghost"
             size="sm"
-            className="mt-3 flex h-auto w-full cursor-pointer items-center justify-start gap-2 rounded-none border-0 border-t border-dashed border-white/20 bg-transparent px-0 pt-2.5 text-[12px] font-semibold !text-brand-200 shadow-none hover:bg-transparent hover:!text-white"
+            className="mt-3 flex h-auto w-full cursor-pointer items-center justify-start gap-2 rounded-none border-0 border-t border-dashed border-white/20 bg-transparent px-0 pt-2.5 text-[12px] font-semibold !text-content-on-dark-brand shadow-none hover:bg-transparent hover:!text-white"
             aria-expanded={isScenarioExpanded}
             onClick={() => setIsScenarioExpanded(!isScenarioExpanded)}
           >

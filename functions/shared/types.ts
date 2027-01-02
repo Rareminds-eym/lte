@@ -43,7 +43,7 @@ export interface LteEnv {
   STORAGE_BUCKET: R2BucketBinding;
   R2_PUBLIC_DOMAIN?: string;
   SUPABASE_URL: string;
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  SUPABASE_SECRET_KEY: string;
   COOKIE_DOMAIN?: string;
   SKILLPASSPORT_INTERNAL_URL: string;
   /** Shared server-only signing secret for gateway, certificate, catalogue and learning requests. */

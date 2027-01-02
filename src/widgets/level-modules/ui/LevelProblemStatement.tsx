@@ -22,7 +22,7 @@ export const LevelProblemStatement: React.FC<LevelProblemStatementProps> = ({
 
       <div className="relative z-10 flex-1 flex flex-col items-start justify-center">
         {/* Label Pill */}
-        <div className="inline-flex items-center px-3 py-1 rounded-md text-xs font-bold tracking-widest bg-brand-500/20 text-brand-200 uppercase border border-brand-500/30">
+        <div className="inline-flex items-center px-3 py-1 rounded-md text-xs font-bold tracking-widest bg-brand-500/20 text-content-on-dark-brand uppercase border border-brand-500/30">
           {label}
         </div>
 
@@ -47,7 +47,7 @@ export const LevelProblemStatement: React.FC<LevelProblemStatementProps> = ({
           <span className="text-2xl sm:text-3xl font-bold text-white leading-none">
             {totalModules}
           </span>
-          <span className="text-xs text-brand-200/80 mt-2.5 font-medium tracking-wide">
+          <span className="text-xs text-content-on-dark-brand/80 mt-2.5 font-medium tracking-wide">
             {completedModules === 0 ? "Not started" : "Submitted"}
           </span>
         </div>

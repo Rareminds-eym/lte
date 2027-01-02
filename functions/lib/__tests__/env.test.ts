@@ -16,7 +16,7 @@ const validEnv = {
     list: async () => ({ objects: [], truncated: false }),
   },
   SUPABASE_URL: "https://example.supabase.co",
-  SUPABASE_SERVICE_ROLE_KEY: "service-role-key",
+  SUPABASE_SECRET_KEY: "service-role-key",
   SKILLPASSPORT_INTERNAL_URL: "https://skillpassport.example.com",
   LTE_INTERNAL_SECRET: "a-secret-that-is-at-least-32-characters-long",
   OPENROUTER_API_KEY: "sk-or-test-key",
@@ -68,9 +68,9 @@ describe("validateBackendEnv", () => {
     );
   });
 
-  it("rejects an empty SUPABASE_SERVICE_ROLE_KEY", () => {
-    expect(() => validateBackendEnv({ ...validEnv, SUPABASE_SERVICE_ROLE_KEY: "" })).toThrow(
-      /SUPABASE_SERVICE_ROLE_KEY must not be empty/,
+  it("rejects an empty SUPABASE_SECRET_KEY", () => {
+    expect(() => validateBackendEnv({ ...validEnv, SUPABASE_SECRET_KEY: "" })).toThrow(
+      /SUPABASE_SECRET_KEY must not be empty/,
     );
   });
 

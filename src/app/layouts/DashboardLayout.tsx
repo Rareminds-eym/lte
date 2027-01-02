@@ -74,7 +74,7 @@ export const DashboardLayout: React.FC = () => {
   ) {
     const skillpassportUrl = getSkillpassportUrl();
     return (
-      <main className="grid place-items-center min-h-screen bg-surface-secondary p-8">
+      <main className="grid place-items-center min-h-screen bg-surface-page p-8">
         <section className="max-w-md w-full text-center bg-white px-8 py-10 rounded-2xl shadow-lg">
           <h2 className="text-2xl font-bold mb-3 text-content-primary">
             {UI_TEXT.lteAccessRequired}
@@ -84,7 +84,7 @@ export const DashboardLayout: React.FC = () => {
           </p>
           <a
             href={skillpassportUrl}
-            className="inline-block bg-brand-600 text-white font-semibold text-sm px-6 py-3 rounded-lg hover:bg-brand-700 transition-colors no-underline"
+            className="inline-block bg-brand-600 text-white font-semibold text-sm px-6 py-3 rounded-lg hover:bg-brand-solid-700 transition-colors no-underline"
           >
             {UI_TEXT.manageSubscriptionOnSkillpassport}
           </a>
@@ -142,7 +142,7 @@ export const DashboardLayout: React.FC = () => {
   return (
     // Clip the fixed shell without creating scroll containers for fragment links or focus.
     <div
-      className={`dashboard-shell flex h-dvh bg-surface-secondary overflow-clip relative ${UI_INTERACTION_CLASSES}`}
+      className={`dashboard-shell flex h-dvh bg-surface-page overflow-clip relative ${UI_INTERACTION_CLASSES}`}
     >
       <a
         href={`#${DASHBOARD_SCROLL_CONTAINER_ID}`}

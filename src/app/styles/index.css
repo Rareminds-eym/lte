@@ -46,6 +46,7 @@
   /* ── Surface ── */
   --color-surface-primary: #ffffff;
   --color-surface-secondary: #f9fafb;
+  --color-surface-page: #f9fafb;
   --color-surface-muted: #f3f4f6;
 
   /* ── Content (text) ── */
@@ -99,6 +100,15 @@
   --color-content-on-dark: #cbd5e1; /* slate-300 */
   --color-content-on-dark-muted: #94a3b8; /* slate-400 */
   --color-content-on-dark-subtle: #64748b; /* slate-500 */
+  --color-card-highlight: transparent;
+  --color-hero-ring: transparent;
+  --color-content-on-dark-brand: #bfdbfe; /* brand-200, fixed for dark surfaces */
+
+  /* ── Solid fills: same in both themes (hover/pressed states under white text) ── */
+  --color-brand-solid-700: #1d4ed8;
+  --color-brand-solid-800: #1b3877;
+  --color-success-solid-700: #047857;
+  --color-danger-solid-700: #b91c1c;
 
   /* ── Accent Color Tokens ── */
   --color-accent-purple: #8b5cf6;
@@ -132,7 +142,7 @@
   }
 
   body {
-    @apply font-sans antialiased text-content-primary bg-surface-secondary overflow-x-hidden;
+    @apply font-sans antialiased text-content-primary bg-surface-page overflow-x-hidden;
   }
 
   #root {
@@ -142,27 +152,81 @@
 
 /* App theme tokens: all semantic utilities inherit the selected palette. */
 :root.dark {
-  --color-surface-primary: #1f1f1f;
-  --color-surface-secondary: #191919;
-  --color-surface-muted: #262626;
-  --color-surface-subtle: #222222;
-  --color-surface-emphasis: #333333;
-  --color-content-primary: #f3f4f6;
-  --color-content-heading: #f3f4f6;
-  --color-content-body: #d1d5db;
-  --color-content-default: #c0c5ce;
-  --color-content-secondary: #a6adba;
-  --color-content-muted: #939baa;
-  --color-border-default: #383838;
-  --color-border-subtle: #2e2e2e;
-  --color-line-default: #383838;
-  --color-line-subtle: #2e2e2e;
-  --color-line-strong: #525252;
-  --color-brand-50: #182b46;
-  --color-brand-100: #1c3557;
-  --color-brand-200: #294a76;
+  /* Midnight ink: blue-tinted layers (page < card < raised) to match the brand and hero surfaces. */
+  --color-surface-page: #0a0e16;
+  --color-surface-secondary: #161d2a;
+  --color-surface-primary: #10151f;
+  --color-surface-subtle: #131a26;
+  --color-surface-muted: #182030;
+  --color-surface-emphasis: #212a3b;
+  --color-surface-hero: #0d1424;
+  --color-content-primary: #f1f5f9;
+  --color-content-heading: #f8fafc;
+  --color-content-body: #cbd5e1;
+  --color-content-default: #b6c2d3;
+  --color-content-secondary: #94a3b8;
+  --color-content-muted: #7c8aa0;
+  --color-border-default: #222b3b;
+  --color-border-subtle: #1a2130;
+  --color-line-default: #222b3b;
+  --color-line-subtle: #1a2130;
+  --color-line-strong: #334055;
+  --color-card-highlight: rgb(255 255 255 / 5%);
+  --color-hero-ring: rgb(148 163 184 / 14%);
+
+  /* Brand: 600 balances white-on-fill (4.7:1) with link text on cards (3.9:1). */
+  --color-brand-50: #142034;
+  --color-brand-100: #172641;
+  --color-brand-200: #1b3157;
+  --color-brand-600: #2f6bf0;
   --color-brand-700: #93c5fd;
   --color-brand-800: #bfdbfe;
+
+  /* Text shades lighten so status text stays readable on dark surfaces. */
+  --color-success-700: #6ee7b7;
+  --color-success-800: #a7f3d0;
+  --color-warning-700: #fcd34d;
+  --color-warning-800: #fde68a;
+  --color-danger-700: #fca5a5;
+
+  /* Tint scales: hue mixed at 10/16/26% over the card surface so chips and panels stay dark. */
+  --color-success-50: #102529;
+  --color-success-100: #102f2f;
+  --color-success-200: #104038;
+  --color-warning-50: #27231d;
+  --color-warning-100: #352b1c;
+  --color-warning-200: #4c391a;
+  --color-danger-50: #261a23;
+  --color-danger-100: #341d25;
+  --color-danger-200: #4a2129;
+  --color-accent-orange-50: #271e1e;
+  --color-accent-orange-100: #35241e;
+  --color-accent-orange-200: #4d2d1d;
+  --color-accent-purple-50: #1d1833;
+  --color-accent-purple-100: #251a3f;
+  --color-accent-purple-200: #321d54;
+  --color-accent-lime-100: #23321e;
+  --color-accent-lime-200: #2e451d;
+  --color-level-developing-bg: #352b1c;
+  --color-level-developing-text: #fcd34d;
+  --color-level-working-bg: #172641;
+  --color-level-working-text: #93c5fd;
+  --color-level-foundation-bg: #341d25;
+  --color-level-foundation-text: #fca5a5;
+  --color-level-proficient-bg: #102f2f;
+  --color-level-proficient-text: #6ee7b7;
+
+  scrollbar-color: #2a3446 transparent;
+}
+
+/* Soft brand glow behind the page; cards and chrome sit above it. */
+:root.dark :where(body, .dashboard-shell) {
+  background-image: radial-gradient(70rem 40rem at 75% -10%, rgb(47 107 240 / 9%), transparent 60%);
+  background-attachment: fixed;
+}
+
+:root.dark ::selection {
+  background-color: rgb(47 107 240 / 35%);
 }
 
 /* Legacy white surfaces share the same global palette. */

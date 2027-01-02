@@ -162,7 +162,7 @@ export const AuthInitializer: React.FC<AuthInitializerProps> = ({ children }) =>
     if (message) {
       return (
         <main
-          className="min-h-screen grid place-items-center p-8 bg-surface-secondary"
+          className="min-h-screen grid place-items-center p-8 bg-surface-page"
           role="alert"
           aria-live="assertive"
         >
@@ -175,7 +175,7 @@ export const AuthInitializer: React.FC<AuthInitializerProps> = ({ children }) =>
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-brand-600 text-content-inverse font-semibold text-sm rounded-lg hover:bg-brand-700 transition-colors cursor-pointer"
+                className="px-4 py-2 bg-brand-600 text-content-inverse font-semibold text-sm rounded-lg hover:bg-brand-solid-700 transition-colors cursor-pointer"
               >
                 Retry Sign In
               </button>

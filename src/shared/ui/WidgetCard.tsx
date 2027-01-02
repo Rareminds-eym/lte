@@ -39,7 +39,7 @@ export const WidgetCard: React.FC<WidgetCardProps> = ({
   return (
     <section
       aria-label={title}
-      className={`@container/widget bg-surface-primary rounded-2xl border border-line-default p-6 shadow-xs flex flex-col min-w-0 ${scrollable ? "overflow-hidden" : ""} ${className}`}
+      className={`@container/widget bg-surface-primary rounded-2xl border border-line-default p-6 shadow-xs inset-shadow-2xs inset-shadow-card-highlight flex flex-col min-w-0 ${scrollable ? "overflow-hidden" : ""} ${className}`}
     >
       {/* Header Block */}
       <header className="mb-5 shrink-0">
